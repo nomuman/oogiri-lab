@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>いったい、何のお題？｜大喜利研究室 07</title>
+<style>
+:root{--bg:#f4f0e5;--sheet:#fffef8;--green:#143f35;--text:#233c35;--ink:#9f361c;--faint:#52665e;--line:#d4d5c7;--serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;overflow-wrap:anywhere}
+header,main,footer{width:min(100% - 40px,940px);margin:auto}
+header{padding:29px 0 21px}
+.brand{display:flex;align-items:center;justify-content:space-between;font:700 12px/1.5 ui-monospace,monospace;letter-spacing:.12em;color:var(--green);border-bottom:1px solid var(--green);padding-bottom:13px}
+.brand div{display:flex;align-items:center;gap:10px}
+h1{font:700 clamp(26px,5vw,43px)/1.4 var(--serif);letter-spacing:.04em;margin:22px 0 4px;color:var(--green)}
+p{margin:0}.desc{color:var(--faint);font-size:14px}
+button,select,textarea{font:inherit;color:inherit;border:1px solid #a3ac9d;border-radius:6px;background:transparent}
+button,select{cursor:pointer;font-size:14px;font-weight:600;min-height:44px;padding:7px 13px}
+button:hover,select:hover{background:#e3e7da}
+button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #18718a;outline-offset:3px}
+button.filled{background:var(--green);color:#fffef5;border-color:var(--green)}
+button.filled:hover{background:#23594c}
+a{color:var(--green);text-underline-offset:4px}
+.bar,nav,.meta,.actions,.end{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:space-between}
+.bar{margin-bottom:16px}
+select{max-width:100%;background:var(--sheet)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:23px;align-items:stretch}
+.paper{background:var(--sheet);border:1px solid #dedbcd;box-shadow:0 5px 0 -2px #faf9f2,0 6px 0 -2px #d5d3c4,0 11px 19px -8px #4838131c;border-top:4px solid var(--green);padding:clamp(18px,3vw,31px);position:relative;display:flex;flex-direction:column}
+.meta{gap:5px 12px;justify-content:flex-start;font-size:13px;font-weight:700;color:var(--faint)}
+#id{font:700 15px/1.4 ui-monospace,monospace;color:var(--ink);letter-spacing:.05em}
+#scene{font:700 clamp(21px,2.25vw,27px)/1.68 var(--serif);letter-spacing:.02em;color:var(--green);margin:18px 0 20px;flex:1}
+#source,#hint{font-size:13px;color:var(--faint)}
+#source{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 0 12px}
+#reveal{width:100%;color:var(--ink);border:1px solid #b77860;background:#fcf4e9}
+#reveal:hover{background:#f3e0d0}
+#solution{font-size:17px;padding-top:13px;color:var(--ink);font-weight:bold}
+.write{padding:23px 0 0}
+label{font-weight:700;display:block;font-size:16px;color:var(--green);margin-bottom:7px}
+label small{color:var(--ink);font:700 13px/1 ui-monospace,monospace;margin-right:8px}
+textarea{width:100%;padding:9px 12px;display:block;background-color:#fffdf680;border:1px solid #b1b7a5;resize:vertical;line-height:1.75;border-radius:4px;margin-bottom:16px}
+textarea::placeholder{color:#657067;opacity:1}
+.actions{font-size:13px;color:var(--faint);margin-top:5px}
+#export{font-size:13px}
+.tips{border-top:1px solid var(--line);font-size:14px;margin-top:29px;padding:20px 0 16px;color:var(--faint)}
+.tips strong{color:var(--green)}
+footer{padding:3px 0 27px;font-size:13px;color:var(--faint)}
+.end{margin-top:8px;justify-content:flex-start;column-gap:20px}
+[hidden]{display:none!important}
+@media(max-width:740px){header,main,footer{width:min(100% - 32px,520px)}header{padding:15px 0}.brand{font-size:11px;padding-bottom:9px}h1{margin-top:14px}.desc{font-size:13px}.grid{grid-template-columns:1fr;gap:10px}.write{padding-top:13px}.bar{gap:7px;margin-bottom:12px}.bar select{width:100%}nav{width:100%;gap:7px}nav button{padding:6px 9px;flex:1}nav button:nth-child(2){flex:1.4}.meta{font-size:12px}#scene{margin:12px 0 6px;line-height:1.55}.paper{padding:16px}#source{padding:4px 0 11px}.tips{margin-top:22px}.actions{gap:6px}.brand svg{width:27px}.actions button{padding:6px 9px}}
+@media print{.bar,#reveal,.actions,footer{display:none}body{background:white}.grid{display:block}textarea{border:0}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><div><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M1 1h19v13H9l-5 5v-5H1z"/><path fill="#a33b22" stroke="#f4f0e5" stroke-width="1.5" d="M14 5h19v13h-3v4l-6-4H14z"/><circle fill="#fffef5" cx="20" cy="11.5" r="1.4"/><circle fill="#fffef5" cx="26" cy="11.5" r="1.4"/></svg> OOGIRI LAB　07</div><span id="position">64 SCENES</span></div>
+<h1>いったい、何のお題？</h1>
+<p class="desc">誰かの工夫を答えと見立てて、その前にあった問いを考えてみよう。</p>
+</header>
+<main>
+<noscript>この練習帳にはJavaScriptが必要です。ページ下部の「64件の一覧」からも読めます。</noscript>
+<div class="bar">
+<select aria-label="場面を選ぶ" id="pick"></select>
+<nav aria-label="場面をめくる"><button id="prev">← 前へ</button><button id="random">くじ引き</button><button id="next" class="filled">次へ →</button></nav>
+</div>
+<div class="grid">
+<section class="paper" aria-label="今日の珍回答">
+<div aria-live="polite" aria-atomic="true" style="display:flex;flex-direction:column;flex:1">
+<div class="meta"><span id="id"></span><span id="cat"></span></div>
+<p id="scene"></p>
+</div>
+<div id="source"></div>
+<button id="reveal" aria-expanded="false" aria-controls="solution">研究室のお題を見る</button>
+<p id="solution" hidden></p>
+</section>
+<section class="write" aria-label="出題ノート">
+<label for="ask"><small>01</small>あなたなら、何と出題する？</label>
+<textarea id="ask" rows="2" placeholder="この工夫で、何を守ろうとしている？"></textarea>
+<label for="test"><small>02</small>思い違いだったら、どうわかる？</label>
+<textarea id="test" rows="2" placeholder="別の理由を考えて、本人への質問を一つ。"></textarea>
+<div class="actions"><span id="count" role="status"></span><button id="export">記入分を保存 ↓</button></div>
+<p id="hint">入力はページを閉じるか再読み込みすると消えます。保存するとテキストファイルを作ります。</p>
+</section>
+</div>
+<p class="tips"><strong>詰まったら</strong>　その工夫をする必要がなくなったと想像してみよう。それでも残しておきたいのは、どの部分だろう？</p>
+</main>
+<footer>
+<p>Xは投稿を紹介した記事や本人取材、Redditは公開スレッドの要約。お題は創作です。入力内容は送信されません。</p>
+<div class="end"><a target="_blank" rel="noopener noreferrer" href="https://github.com/nomuman/oogiri-lab/blob/main/references/field-notes.md">64件の一覧 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/nomuman/oogiri-lab/blob/main/notes/007-everyday.md">起業のお題6案 ↗</a></div>
+</footer>
+<script>
+'use strict';
+const cards=[
+ {
+  "id": "X01",
+  "cat": "台所と身支度",
+  "us": [
+   "https://mamari.jp/77366"
+  ],
+  "d": "スーパーにいる家族から買う物を聞かれ、冷蔵庫と食品棚の写真を送った。",
+  "q": "買い物を頼むたびに、家にいる人のほうが忙しくなる。どの仕事を頼み忘れた？",
+  "h": ""
+ },
+ {
+  "id": "X02",
+  "cat": "台所と身支度",
+  "us": [
+   "https://hint-pot.jp/archives/253765"
+  ],
+  "d": "また食べたい料理を、食べた本人が冷蔵庫の紙に追記。30品を超えた。",
+  "q": "「おいしかった」が、来週の家事を一つ減らすには？",
+  "h": ""
+ },
+ {
+  "id": "X03",
+  "cat": "台所と身支度",
+  "us": [
+   "https://hint-pot.jp/archives/239390"
+  ],
+  "d": "いつものナイフがなく、もんじゃ焼きの小さなヘラでパンにマーガリンを塗った。",
+  "q": "台所の道具を一日だけ別の売り場に置く。どれが一番売れる？",
+  "h": ""
+ },
+ {
+  "id": "X04",
+  "cat": "台所と身支度",
+  "us": [
+   "https://hint-pot.jp/archives/272274"
+  ],
+  "d": "献立に鯉の絵を描いて予告し、鯉そっくりのサラダを出した。",
+  "q": "家の夕飯に予告編がある。どこまで見せる？",
+  "h": ""
+ },
+ {
+  "id": "X05",
+  "cat": "台所と身支度",
+  "us": [
+   "https://hint-pot.jp/archives/225995"
+  ],
+  "d": "ごみを出した後に袋を掛けることや洗剤の補充などを四分野の図にした。",
+  "q": "家事のエンドロールに載せ忘れた人は、何をしていた？",
+  "h": ""
+ },
+ {
+  "id": "X06",
+  "cat": "台所と身支度",
+  "us": [
+   "https://mamari.jp/77402"
+  ],
+  "d": "爪切りに目を付けて空腹を訴えさせ、ブラシには髪の上を散歩させた。",
+  "q": "子どもが「手伝ってあげたい」と思うくらい、困っている道具とは？",
+  "h": ""
+ },
+ {
+  "id": "X07",
+  "cat": "台所と身支度",
+  "us": [
+   "https://mamari.jp/80176"
+  ],
+  "d": "おやつを早く欲しがる子に、時間が来たら交換できる券を渡した。",
+  "q": "今は渡せないものの、何なら今渡せる？",
+  "h": ""
+ },
+ {
+  "id": "X08",
+  "cat": "台所と身支度",
+  "us": [
+   "https://mamari.jp/80176"
+  ],
+  "d": "親が寝たまま痛い場所を次々変え、子が医者役で診て回る。",
+  "q": "横になっているほど名演技になる親の役は？",
+  "h": ""
+ },
+ {
+  "id": "X09",
+  "cat": "台所と身支度",
+  "us": [
+   "https://hint-pot.jp/archives/266972"
+  ],
+  "d": "大人が一人の日、親子のそれぞれにボス、リーダー、隊員の役職をつけた。",
+  "q": "出かける前の「早くして」を辞令に変えたら、誰が何係？",
+  "h": ""
+ },
+ {
+  "id": "X10",
+  "cat": "台所と身支度",
+  "us": [
+   "https://mamari.jp/64082"
+  ],
+  "d": "食器を投げた子が、親の注意のしぐさまで自分で演じた。",
+  "q": "言いつけの後半だけが完璧に伝わった。さて前半は？",
+  "h": ""
+ },
+ {
+  "id": "X11",
+  "cat": "持ち物と記憶",
+  "us": [
+   "https://hint-pot.jp/archives/216932"
+  ],
+  "d": "海外ミステリーの登場人物紹介をしおりにした。",
+  "q": "本を閉じた人が失うのは、ページ番号のほかに何？",
+  "h": ""
+ },
+ {
+  "id": "X12",
+  "cat": "持ち物と記憶",
+  "us": [
+   "https://mamari.jp/69198"
+  ],
+  "d": "出しっぱなしの物は一軍と見て、棚で眠っている物から手放した。",
+  "q": "きれいに片付いているほど怪しい。何を調べている？",
+  "h": ""
+ },
+ {
+  "id": "X13",
+  "cat": "持ち物と記憶",
+  "us": [
+   "https://hint-pot.jp/archives/311092"
+  ],
+  "d": "眉用はさみのキャップをなくした妹に、兄が樹脂でキャップを作った。",
+  "q": "一番なくすのに買い直しにくい、商品の一部分は？",
+  "h": ""
+ },
+ {
+  "id": "X14",
+  "cat": "持ち物と記憶",
+  "us": [
+   "https://hint-pot.jp/archives/242266"
+  ],
+  "d": "残り糸で作った輪に針を通し、針を案内役にして縫い目の根元で結ぶ。",
+  "q": "仕事を終えた道具が、片付けの最後にもう一度だけ働く。何をする？",
+  "h": ""
+ },
+ {
+  "id": "X15",
+  "cat": "持ち物と記憶",
+  "us": [
+   "https://hint-pot.jp/archives/235345"
+  ],
+  "d": "初めての観光地でソフトクリームの店を検索し、点の並びから中心街を推測。",
+  "q": "知らない街で、にぎやかな通りにだけ足跡を残す食べ物は？",
+  "h": ""
+ },
+ {
+  "id": "X16",
+  "cat": "持ち物と記憶",
+  "us": [
+   "https://hint-pot.jp/archives/258588",
+   "https://hint-pot.jp/archives/258588/2/"
+  ],
+  "d": "旅先の新聞紙の文字にひかれ、現地で買った土産をその新聞で包んだ。",
+  "q": "包みを開けると、かえって旅先がわからなくなる土産とは？",
+  "h": ""
+ },
+ {
+  "id": "X17",
+  "cat": "持ち物と記憶",
+  "us": [
+   "https://hint-pot.jp/archives/251363",
+   "https://hint-pot.jp/archives/251363/2"
+  ],
+  "d": "スマホカバーに写真やシールを並べて子の笑顔を引き出したら、指差し写真ばかりになった。",
+  "q": "写真に写っていないのに、どの写真にも指を差されている主役は誰？",
+  "h": ""
+ },
+ {
+  "id": "X18",
+  "cat": "持ち物と記憶",
+  "us": [
+   "https://mamari.jp/77560"
+  ],
+  "d": "27枚撮りのカメラで、新生児の時期を一日一枚ずつ撮った。",
+  "q": "フィルムを使い切る日が、そのまま卒業式になるものは？",
+  "h": ""
+ },
+ {
+  "id": "X19",
+  "cat": "持ち物と記憶",
+  "us": [
+   "https://mamari.jp/80258"
+  ],
+  "d": "紙の芯で双眼鏡を作って持っていくと、いつもの公園までの道が探検になった。",
+  "q": "見える範囲を狭くしたら、近所に何が増えた？",
+  "h": ""
+ },
+ {
+  "id": "X20",
+  "cat": "持ち物と記憶",
+  "us": [
+   "https://hint-pot.jp/archives/238763"
+  ],
+  "d": "子どもの誕生から紅葉の並木で家族写真を6シーズン撮り続けた。",
+  "q": "身長計の代わりに、町のどこに毎年立つ？",
+  "h": ""
+ },
+ {
+  "id": "R01",
+  "cat": "実家の味を写す",
+  "us": [
+   "https://www.reddit.com/r/Genealogy/comments/1v7ma6g/those_of_you_whove_preserved_family_recipes_how/"
+  ],
+  "d": "料理をしている母にその場で話を聞いて書き取る。",
+  "q": "台所にだけ出現する、本人も知らない記憶をどう聞く？",
+  "h": "interviewing"
+ },
+ {
+  "id": "R02",
+  "cat": "実家の味を写す",
+  "us": [
+   "https://www.reddit.com/r/Genealogy/comments/1v7ma6g/those_of_you_whove_preserved_family_recipes_how/"
+  ],
+  "d": "分量がひとつかみなら、そのままの単位で書き留める。",
+  "q": "グラムに直すと消えてしまう、家族の情報は何？",
+  "h": "handful"
+ },
+ {
+  "id": "R03",
+  "cat": "実家の味を写す",
+  "us": [
+   "https://www.reddit.com/r/Genealogy/comments/1v7ma6g/those_of_you_whove_preserved_family_recipes_how/"
+  ],
+  "d": "祖母のひとつかみを量り、その後で粉や水分を足すところも書き取った。",
+  "q": "レシピの分量が、途中で変わる合図は何？",
+  "h": "tea cup"
+ },
+ {
+  "id": "R04",
+  "cat": "実家の味を写す",
+  "us": [
+   "https://www.reddit.com/r/Genealogy/comments/1v7ma6g/those_of_you_whove_preserved_family_recipes_how/",
+   "https://www.reddit.com/r/Cooking/comments/1xn0ofb/how_do_you_preserve_your_moms_recipes_that_are/"
+  ],
+  "d": "パン作りの前に材料を量り、生地を発酵させる段階で残りを量って差し引いた。別の人も容器ごと前後で計量。",
+  "q": "一度も手を止めてもらわずに、目分量を盗むには？",
+  "h": "rolls to rise"
+ },
+ {
+  "id": "R05",
+  "cat": "実家の味を写す",
+  "us": [
+   "https://www.reddit.com/r/Genealogy/comments/1v7ma6g/those_of_you_whove_preserved_family_recipes_how/"
+  ],
+  "d": "家族の料理を録画し、映像をディスクに焼いて希望した親族に配った。",
+  "q": "料理本に、どうしても声で残したい一行がある。どの行？",
+  "h": "disc"
+ },
+ {
+  "id": "R06",
+  "cat": "実家の味を写す",
+  "us": [
+   "https://www.reddit.com/r/Cooking/comments/1xn0ofb/how_do_you_preserve_your_moms_recipes_that_are/"
+  ],
+  "d": "ニンニク粉の量を、皿のパン粉がどのくらい隠れるかで表した。",
+  "q": "大さじを知らない人にも読める、皿の上の目盛りとは？",
+  "h": "powdered garlic"
+ },
+ {
+  "id": "R07",
+  "cat": "実家の味を写す",
+  "us": [
+   "https://www.reddit.com/r/Cooking/comments/1xn0ofb/how_do_you_preserve_your_moms_recipes_that_are/"
+  ],
+  "d": "一工程ずつ撮影し、入れる直前と追加のたびに量った。作り手には不評だった。",
+  "q": "正確な記録を取るほど先生が嫌になる教室、どう変える？",
+  "h": "Drove her nuts"
+ },
+ {
+  "id": "R08",
+  "cat": "実家の味を写す",
+  "us": [
+   "https://www.reddit.com/r/Cooking/comments/1xn0ofb/how_do_you_preserve_your_moms_recipes_that_are/"
+  ],
+  "d": "火の通り、味、食感の判断を何回か作りながら記し、息子本人にも作ってもらった。",
+  "q": "作り手が隣にいなくても、火を止められる一文とは？",
+  "h": "doneness"
+ },
+ {
+  "id": "R09",
+  "cat": "冷蔵庫と忘れ物",
+  "us": [
+   "https://www.reddit.com/r/LifeProTips/comments/19e1x2k/lpt_keep_a_living_list_of_leftovers_with_dates_on/"
+  ],
+  "d": "食品にマスキングテープを貼って日付を書く。",
+  "q": "中身は見える。あと一つ、透明にしたいものは？",
+  "h": "masking tape"
+ },
+ {
+  "id": "R10",
+  "cat": "冷蔵庫と忘れ物",
+  "us": [
+   "https://www.reddit.com/r/LifeProTips/comments/19e1x2k/lpt_keep_a_living_list_of_leftovers_with_dates_on/"
+  ],
+  "d": "チーズを小分け冷凍し、残りの袋数を冷蔵庫のボードに書く。",
+  "q": "開けずに一番奥まで見える冷凍庫、何が扉にある？",
+  "h": "shredded cheese"
+ },
+ {
+  "id": "R11",
+  "cat": "冷蔵庫と忘れ物",
+  "us": [
+   "https://www.reddit.com/r/LifeProTips/comments/19e1x2k/lpt_keep_a_living_list_of_leftovers_with_dates_on/"
+  ],
+  "d": "残った料理を最初から一食ずつ分け、翌日の昼に一個取り出せるようにした。",
+  "q": "夕食の後片付けをしていたら、明日のどの仕事が終わった？",
+  "h": "single sized"
+ },
+ {
+  "id": "R12",
+  "cat": "冷蔵庫と忘れ物",
+  "us": [
+   "https://www.reddit.com/r/ADHD/comments/lmlerk/do_you_use_booby_traps_in_your_daily_life/"
+  ],
+  "d": "外出時に忘れたくない鍵を靴の中に置く。",
+  "q": "靴を履こうとすると初めて読める手紙、何て書いてある？",
+  "h": "MY SHOES"
+ },
+ {
+  "id": "R13",
+  "cat": "冷蔵庫と忘れ物",
+  "us": [
+   "https://www.reddit.com/r/ADHD/comments/lmlerk/do_you_use_booby_traps_in_your_daily_life/"
+  ],
+  "d": "弁当を持っていく日は、車の鍵を冷蔵庫の弁当のそばに置く。",
+  "q": "二つとも持って出たい。どちらにどちらを見張らせる？",
+  "h": "car keys by"
+ },
+ {
+  "id": "R14",
+  "cat": "冷蔵庫と忘れ物",
+  "us": [
+   "https://www.reddit.com/r/ADHD/comments/lmlerk/do_you_use_booby_traps_in_your_daily_life/"
+  ],
+  "d": "同じ洗剤を4本買っていたことに気づき、ドアに掛ける靴入れに洗剤を一覧できるように並べた。",
+  "q": "家のどこに二軒目のドラッグストアがあった？",
+  "h": "4 bottles"
+ },
+ {
+  "id": "R15",
+  "cat": "冷蔵庫と忘れ物",
+  "us": [
+   "https://www.reddit.com/r/ADHD/comments/lmlerk/do_you_use_booby_traps_in_your_daily_life/"
+  ],
+  "d": "飲みかけの水が何本も残るので、鉢植えの水やりに回した。",
+  "q": "自分が必ず半分残すものを、楽しみにしているのは誰？",
+  "h": "houseplants"
+ },
+ {
+  "id": "R16",
+  "cat": "冷蔵庫と忘れ物",
+  "us": [
+   "https://www.reddit.com/r/ADHD/comments/lmlerk/do_you_use_booby_traps_in_your_daily_life/"
+  ],
+  "d": "残り少ないシャンプーをいつもの位置から移し、後で注文する目印にした。",
+  "q": "空の容器が最後に売り込む商品は何？",
+  "h": "shampoo"
+ },
+ {
+  "id": "R17",
+  "cat": "ペットの代役",
+  "us": [
+   "https://www.reddit.com/r/RoverPetSitting/comments/1tz31t7/funniestoddest_yet_harmless_care_instructions/"
+  ],
+  "d": "犬の食事をオーブンで温めて味付けする芝居をする。すぐに出さず5分以上待つという。",
+  "q": "レシピに載っていない5分間、料理人は何を演じている？",
+  "h": "oven"
+ },
+ {
+  "id": "R18",
+  "cat": "ペットの代役",
+  "us": [
+   "https://www.reddit.com/r/RoverPetSitting/comments/1tz31t7/funniestoddest_yet_harmless_care_instructions/"
+  ],
+  "d": "飼い主の依頼で、朝ごとに庭におやつを隠し、犬に探してもらう。",
+  "q": "朝になると毎日開演するイベントとは？",
+  "h": "Easter egg hunt"
+ },
+ {
+  "id": "R19",
+  "cat": "ペットの代役",
+  "us": [
+   "https://www.reddit.com/r/RoverPetSitting/comments/1tz31t7/funniestoddest_yet_harmless_care_instructions/"
+  ],
+  "d": "猫がその袋にだけ座るから、床の特定の紙袋を残すよう頼まれた。",
+  "q": "ごみだと思って捨てかけた。それ、誰の指定席？",
+  "h": "chipotle bag"
+ },
+ {
+  "id": "R20",
+  "cat": "ペットの代役",
+  "us": [
+   "https://www.reddit.com/r/RoverPetSitting/comments/1tz31t7/funniestoddest_yet_harmless_care_instructions/"
+  ],
+  "d": "夜8時45分に明かりを落とし、寝る場所を暗くし、そよ風も用意するよう依頼された。",
+  "q": "犬がいつもの夜だとわかるように、照明係と風を送る係は何をする？",
+  "h": "dimming"
+ },
+ {
+  "id": "R21",
+  "cat": "家と家族の記録",
+  "us": [
+   "https://www.reddit.com/r/LifeProTips/comments/s7tboa/lpt_before_you_move_out_of_your_home_take_a_video/"
+  ],
+  "d": "写真のない昔の自室を、壁の色や使わなかった本棚まで、模様替えごとに思い出して書いた。",
+  "q": "一つの部屋から、何軒ぶんの家を復元できる？",
+  "h": "iterations"
+ },
+ {
+  "id": "R22",
+  "cat": "家と家族の記録",
+  "us": [
+   "https://www.reddit.com/r/LifeProTips/comments/s7tboa/lpt_before_you_move_out_of_your_home_take_a_video/"
+  ],
+  "d": "祖母の家を売る前に写真を撮り、不動産会社の掲載写真まで保存した。",
+  "q": "不動産広告が一生もののアルバムに変わるのは、誰が見たとき？",
+  "h": "realtor photos"
+ },
+ {
+  "id": "R23",
+  "cat": "家と家族の記録",
+  "us": [
+   "https://www.reddit.com/r/LifeProTips/comments/s7tboa/lpt_before_you_move_out_of_your_home_take_a_video/"
+  ],
+  "d": "引っ越しのときに家の一部をインスタント写真に撮り、封筒にしまったまま長く開けていない。",
+  "q": "開ける日を決めなくていいタイムカプセルは、どう届ける？",
+  "h": "POLAROIDS"
+ },
+ {
+  "id": "R24",
+  "cat": "家と家族の記録",
+  "us": [
+   "https://www.reddit.com/r/LifeProTips/comments/1d9qwi6/lpt_get_in_the_habit_of_taking_photos_throughout/"
+  ],
+  "d": "家族にデジタルフォトフレームを渡し、孫の写真を週に何回か送っている。",
+  "q": "受け取る人に操作を頼まずに、家の窓を一つ増やすには？",
+  "h": "several times"
+ },
+ {
+  "id": "R25",
+  "cat": "家と家族の記録",
+  "us": [
+   "https://www.reddit.com/r/LifeProTips/comments/1d9qwi6/lpt_get_in_the_habit_of_taking_photos_throughout/"
+  ],
+  "d": "飼い犬が寝る、歩く、出迎えるといった日常の映像を撮っていた。",
+  "q": "散歩の名場面コンテスト、何も起きなかった日が優勝した理由は？",
+  "h": "greeting me"
+ },
+ {
+  "id": "R26",
+  "cat": "家と家族の記録",
+  "us": [
+   "https://www.reddit.com/r/LifeProTips/comments/1d9qwi6/lpt_get_in_the_habit_of_taking_photos_throughout/"
+  ],
+  "d": "家族や犬を撮ったLive Photosで、静止画のまわりの短い動画も見返す。",
+  "q": "シャッターを切った瞬間の、ちょっと手前に何が写っていた？",
+  "h": "Live Photos"
+ },
+ {
+  "id": "R27",
+  "cat": "土産に二つ目の仕事を与える",
+  "us": [
+   "https://www.reddit.com/r/travel/comments/1l5ukd9/what_do_you_collect_from_every_country_you_visit/"
+  ],
+  "d": "旅先で買った磁石で、その旅行の家族写真をボードに留める。",
+  "q": "アルバムの画びょうが全部違う。どこで買った？",
+  "h": "magnet board"
+ },
+ {
+  "id": "R28",
+  "cat": "土産に二つ目の仕事を与える",
+  "us": [
+   "https://www.reddit.com/r/travel/comments/1l5ukd9/what_do_you_collect_from_every_country_you_visit/"
+  ],
+  "d": "クリスマス飾りが手に入らない土地では、キーホルダーの鎖をリボンに替える。",
+  "q": "旅の売店と年末のツリーをつなぐ、たった一つの部品は？",
+  "h": "cute ribbon"
+ },
+ {
+  "id": "R29",
+  "cat": "土産に二つ目の仕事を与える",
+  "us": [
+   "https://www.reddit.com/r/travel/comments/1l5ukd9/what_do_you_collect_from_every_country_you_visit/"
+  ],
+  "d": "旅ごとにホテルの領収書、店の名刺、切符、残ったお金を一つの封筒に入れる。",
+  "q": "旅先で一度も売られていなかった、いちばん詳しいガイドブックとは？",
+  "h": "hotel receipts"
+ },
+ {
+  "id": "R30",
+  "cat": "土産に二つ目の仕事を与える",
+  "us": [
+   "https://www.reddit.com/r/travel/comments/1l5ukd9/what_do_you_collect_from_every_country_you_visit/"
+  ],
+  "d": "帰国後に残った少額の外貨を、姪たちのごっこ遊び用のお金にしている。",
+  "q": "帰国した瞬間、通貨の使える国が一つ増えた。どこの国？",
+  "h": "play money"
+ },
+ {
+  "id": "R31",
+  "cat": "土産に二つ目の仕事を与える",
+  "us": [
+   "https://www.reddit.com/r/travel/comments/1l5ukd9/what_do_you_collect_from_every_country_you_visit/"
+  ],
+  "d": "寝るときのシャツだけは詰めず、旅の初日に現地で買って、帰宅後も寝間着にする。",
+  "q": "帰ってから一番よく使うお土産を、出発前に決めるには？",
+  "h": "sleeping shirts"
+ },
+ {
+  "id": "R32",
+  "cat": "土産に二つ目の仕事を与える",
+  "us": [
+   "https://www.reddit.com/r/travel/comments/1l5ukd9/what_do_you_collect_from_every_country_you_visit/"
+  ],
+  "d": "次の海外旅行まで前の旅の小額紙幣を財布に残し、次を計画するきっかけにする。",
+  "q": "ずっと使えないまま、次の旅費を貯めさせるお金とは？",
+  "h": "lowest denomination"
+ },
+ {
+  "id": "R33",
+  "cat": "記念日の続きをつくる",
+  "us": [
+   "https://www.reddit.com/r/weddingplanning/comments/1fph5sc/i_have_an_idea_for_a_guest_book_but_its/"
+  ],
+  "d": "披露宴の芳名帳を地球儀にし、食卓のそばに置いて、後日会えた人にも署名してもらう。",
+  "q": "式が終わってからも出席者が増える結婚式とは？",
+  "h": "silver sharpie"
+ },
+ {
+  "id": "R34",
+  "cat": "記念日の続きをつくる",
+  "us": [
+   "https://www.reddit.com/r/weddingplanning/comments/1fph5sc/i_have_an_idea_for_a_guest_book_but_its/"
+  ],
+  "d": "招待客のひと言カードを写真アルバムに入れ、結婚記念日などに読み返す。",
+  "q": "結婚一年目の二人に、式の当日から届く手紙とは？",
+  "h": "index cards"
+ },
+ {
+  "id": "R35",
+  "cat": "記念日の続きをつくる",
+  "us": [
+   "https://www.reddit.com/r/weddingplanning/comments/1fph5sc/i_have_an_idea_for_a_guest_book_but_its/"
+  ],
+  "d": "感謝祭には毎年同じテーブルクロスを使い、その年の絵と参加者の署名を足す。",
+  "q": "一年で一日だけ印刷される、家族の新聞はどこに敷く？",
+  "h": "table cloth"
+ },
+ {
+  "id": "R36",
+  "cat": "記念日の続きをつくる",
+  "us": [
+   "https://www.reddit.com/r/weddingplanning/comments/1fph5sc/i_have_an_idea_for_a_guest_book_but_its/"
+  ],
+  "d": "10月の結婚式で大きな陶製のカボチャを芳名帳にし、居間に飾った。",
+  "q": "読む前にまず季節がわかる芳名帳、何でできている？",
+  "h": "clay pumpkin"
+ },
+ {
+  "id": "R37",
+  "cat": "その場にあるもので遊ぶ、作る",
+  "us": [
+   "https://www.reddit.com/r/boardgames/comments/150adli/are_there_any_simple_party_games_that_you_can/"
+  ],
+  "d": "飲食店の外で一時間ほど待ったとき、カードの代わりに指を出して遊んだ。",
+  "q": "手ぶらで始められて、席に呼ばれた瞬間に片付くゲームは？",
+  "h": "waiting outside"
+ },
+ {
+  "id": "R38",
+  "cat": "その場にあるもので遊ぶ、作る",
+  "us": [
+   "https://www.reddit.com/r/boardgames/comments/150adli/are_there_any_simple_party_games_that_you_can/"
+  ],
+  "d": "遊ぶ仲間から舞台にする場所を事前に募り、文書ソフトで自分たち用のゲームを印刷した。",
+  "q": "いつものメンバーしか強くなれない地図には、何が載っている？",
+  "h": "MSWord"
+ },
+ {
+  "id": "R39",
+  "cat": "その場にあるもので遊ぶ、作る",
+  "us": [
+   "https://www.reddit.com/r/boardgames/comments/1b0gn3q/games_games_that_you_can_play_only_with_paper_and/"
+  ],
+  "d": "家族で紙を折って直前の人の分だけ見せ、文章と絵を交互に伝えていく。",
+  "q": "誤訳が増えるたびに、原作の価値が上がる本とは？",
+  "h": "Sentence-Picture-Sentence"
+ },
+ {
+  "id": "R40",
+  "cat": "その場にあるもので遊ぶ、作る",
+  "us": [
+   "https://www.reddit.com/r/boardgames/comments/1b0gn3q/games_games_that_you_can_play_only_with_paper_and/"
+  ],
+  "d": "同じ問いへの回答を読み上げ、出題者がそれぞれの作者を当てる。",
+  "q": "うまい答えほど匿名でいられない大喜利って？",
+  "h": "Who Said It"
+ },
+ {
+  "id": "R41",
+  "cat": "その場にあるもので遊ぶ、作る",
+  "us": [
+   "https://www.reddit.com/r/partyplanning/comments/1sotapa/party_game_for_12_people/"
+  ],
+  "d": "パーティーで、マラソン完走などの経験をマスにしたビンゴに参加した。",
+  "q": "自分の数字を持っている人が部屋のどこかにいる。どうやって探す？",
+  "h": "marathon"
+ },
+ {
+  "id": "R42",
+  "cat": "その場にあるもので遊ぶ、作る",
+  "us": [
+   "https://www.reddit.com/r/boardgames/comments/1x6cvp0/do_yall_keep_all_the_tokens_and_stuff_for_your/"
+  ],
+  "d": "絶縁テープの空き容器にゲームの部品を収納し、遊ぶときはそのまま取り皿にする。",
+  "q": "箱を開けたら準備が終わっていた。何を片付けるときに済ませた？",
+  "h": "electrical tape"
+ },
+ {
+  "id": "R43",
+  "cat": "その場にあるもので遊ぶ、作る",
+  "us": [
+   "https://www.reddit.com/r/knitting/comments/1qb9sqf/my_most_used_knitting_tools_that_are_not_even/"
+  ],
+  "d": "ハンガーを靴下の形に曲げ、編んだ靴下の形を整える道具にした。",
+  "q": "洋服の肩を支えていたものが、次はどこを支えている？",
+  "h": "sock blockers"
+ },
+ {
+  "id": "R44",
+  "cat": "その場にあるもので遊ぶ、作る",
+  "us": [
+   "https://www.reddit.com/r/knitting/comments/1qb9sqf/my_most_used_knitting_tools_that_are_not_even/"
+  ],
+  "d": "編み図の現在地を示す付箋がかばんの中で外れるので、透明カバーの内側に貼った。",
+  "q": "持ち歩くたびに失う「続きから」を、どう守る？",
+  "h": "PostIt"
+ }
+];
+const el=id=>document.getElementById(id);
+const drafts=new Map();
+const revealed=new Set();
+let active=cards.findIndex(c=>c.id==='R31');
+for (const [i,c] of cards.entries()) {
+  const choice=new Option(c.id+'　'+c.d.slice(0,15)+'…',String(i));
+  el('pick').add(choice);
+}
+function updateCount(){
+  el('count').textContent='記入済み '+drafts.size+' / '+cards.length;
+  el('export').disabled=!drafts.size;
+}
+function showQuestion(){
+  const card=cards[active], open=revealed.has(card.id);
+  el('solution').hidden=!open;
+  el('solution').textContent=open?card.q:'';
+  el('reveal').textContent=open?'お題を伏せる':'研究室のお題を見る';
+  el('reveal').setAttribute('aria-expanded',String(open));
+}
+function show(i){
+  active=(i+cards.length)%cards.length;
+  const card=cards[active], d=drafts.get(card.id);
+  el('pick').value=String(active);
+  el('id').textContent=card.id;
+  el('cat').textContent=card.cat;
+  el('scene').textContent=card.d;
+  el('source').replaceChildren();
+  card.us.forEach((u,j)=>{
+    const link=document.createElement('a');
+    link.href=u;link.target='_blank';link.rel='noopener noreferrer';
+    link.textContent=(j?'補足':card.h?'Redditのスレッド':'Xの紹介記事')+' ↗';
+    el('source').append(link);
+  });
+  if(card.h){const term=document.createElement('span');term.textContent='検索語　'+card.h;el('source').append(term)}
+  el('ask').value=d?.ask||'';
+  el('test').value=d?.test||'';
+  el('position').textContent=String(active+1).padStart(2,'0')+' / '+cards.length;
+  showQuestion();updateCount();
+}
+function remember(){
+  const ask=el('ask').value,test=el('test').value,id=cards[active].id;
+  if(ask.trim()||test.trim())drafts.set(id,{ask,test});else drafts.delete(id);
+  updateCount();
+}
+el('ask').oninput=el('test').oninput=remember;
+el('reveal').onclick=()=>{const k=cards[active].id;if(revealed.has(k))revealed.delete(k);else revealed.add(k);showQuestion()};
+el('pick').onchange=()=>show(Number(el('pick').value));
+el('next').onclick=()=>show(active+1);
+el('prev').onclick=()=>show(active-1);
+el('random').onclick=()=>show(active+1+Math.floor(Math.random()*(cards.length-1)));
+el('export').onclick=()=>{
+  const parts=['大喜利研究室 07　いったい、何のお題？'];
+  for(const c of cards){
+    const d=drafts.get(c.id);if(!d)continue;
+    parts.push('',c.id+'　'+c.cat,c.d,'自分のお題　'+d.ask,'確かめたいこと　'+d.test,...c.us);
+  }
+  const file=new Blob(['\uFEFF',parts.join('\n')],{type:'text/plain;charset=utf-8'});
+  const link=document.createElement('a');link.download='oogiri-07.txt';link.href=URL.createObjectURL(file);
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+show(active);
+</script>
+</body>
+</html>

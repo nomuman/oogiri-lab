@@ -37,6 +37,13 @@
 - [36の場面から、社名を隠して一問ずつ試す](practice/reverse.md)　／　[書き込める練習帳を保存](https://raw.githubusercontent.com/nomuman/oogiri-lab/main/practice/reverse.html)（ブラウザで開く）
 - [事例と研究の出典47件](references/workarounds.md)　創業から既存品の転用まで、何が見えたかをたどる。
 
+## まだ商売になるかわからない答えを、拾いに行く
+
+旅の荷物から、わざと寝間着のシャツを抜く人がいる。初日に買って、家に帰ったあとも着る。お土産の買い物は、いつ始まったんだろう？
+
+- [研究ノート007　母が「ちょっと貸して」と言ったところだけ、料理本にする。](notes/007-everyday.md)　起業のお題6案、近い先例と最初の実験。
+- [XとRedditで見つけた日常の工夫64件と、一問ずつのお題](references/field-notes.md)　／　[先に自分で出題する練習帳を保存](https://raw.githubusercontent.com/nomuman/oogiri-lab/main/practice/field.html)（ブラウザで開く）
+
 ## 読む、試す、書き足す
 
 - [最初のノート　冷蔵庫のひと口を、四度見る](notes/001-milk.md)
