@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>大喜利の練習帳｜十四のお題</title>
+<style>
+:root{--ink:#282c2a;--red:#a3412d;--green:#215344;--soft:#62675d;--line:#dcd8c7;--paper:#fffdf5;--sans:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif}
+*{box-sizing:border-box}
+body{margin:0;background:#eeece3;color:var(--ink);font:16px/1.9 var(--serif);overflow-wrap:anywhere}
+main{max-width:730px;margin:24px auto 70px;background:var(--paper);border-top:4px solid var(--red);padding:22px clamp(18px,6vw,56px) 32px;box-shadow:0 6px 26px #43341409}
+#storeInfo{font-size:.74rem;line-height:1.6}#storeInfo.warning{color:var(--red);font-weight:bold}input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin:0 4px 0 0;accent-color:var(--green)}.group{color:var(--red);font:600 .82rem var(--sans);padding-top:1.2rem;margin-top:1.5rem;border-top:1px solid var(--line)}#advance{flex:none}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:.65rem}
+header{padding-bottom:1rem;border-bottom:3px double var(--line)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.15rem,5vw,1.45rem);letter-spacing:.09em}
+h2{font-size:clamp(1.42rem,4vw,1.85rem);letter-spacing:.04em;line-height:1.6;text-wrap:pretty}
+.seal{display:inline-grid;grid-template-columns:1fr 1fr;gap:2px;width:1.15em;height:1.15em;vertical-align:-.11em;margin-right:.4em;transform:rotate(-5deg)}
+.seal i{background:var(--red);border-radius:60% 20%}
+.seal i:nth-child(2),.seal i:nth-child(3){border-radius:20% 60%}
+button,select,.sans,small,summary,footer{font-family:var(--sans)}
+button,select{font-size:.84rem;min-height:44px;color:var(--green);background:transparent;border:1px solid var(--line);border-radius:5px;padding:.5rem .7rem;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+:focus-visible{outline:3px solid #c3653f;outline-offset:3px}
+nav{margin:1rem 0 .65rem}
+#days{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin-bottom:1.4rem}
+#days button{padding:0;position:relative;border:0;min-height:38px;font:.88rem Georgia,serif;font-variant-numeric:tabular-nums}
+#days [aria-current]{background:var(--green);color:white}
+#days .written:after{content:"";position:absolute;bottom:3px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:var(--red)}
+#days .written[aria-current]:after{background:white}
+.kicker{color:var(--red);font:600 .83rem/1.5 var(--sans);letter-spacing:.11em;margin:.5rem 0}
+#task{margin:.6rem 0 .9rem;line-height:1.86}
+details{border-block:1px solid var(--line);padding:.12rem 0;margin:.8rem 0}
+summary{color:var(--green);font-size:.86rem;cursor:pointer;min-height:44px;padding:.6rem 0}
+details p{font-size:.93rem;padding:0 0 .85rem}
+label{display:block;font-weight:bold;margin-top:1.1rem;color:var(--green)}
+textarea{display:block;width:100%;resize:vertical;min-height:76px;margin:.28rem 0 .7rem;border:0;border-radius:0;background:repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px);font:16px/34px var(--serif);color:var(--ink);padding:0 3px;min-height:68px;caret-color:var(--red)}
+textarea:focus{background-color:#f7f5e9}
+small,footer,.tip{display:block;font: .8rem/1.75 var(--sans);color:var(--soft)}
+.tip{margin:.65rem 0 .4rem}
+.actions{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:1.2rem}
+footer{margin-top:1.6rem;border-top:3px double var(--line);padding-top:1.2rem}
+#status{color:var(--red);min-height:1.5em}
+#copyarea{background:#f4f2e9}
+[hidden]{display:none!important}
+@media(max-width:600px){main{margin:0;box-shadow:none;padding-top:14px}body{background:var(--paper)}header{padding-bottom:.6rem}#days{grid-template-columns:repeat(7,1fr);margin-bottom:.9rem}#days button{min-height:36px}nav{margin:.75rem 0 .45rem}button,select{padding:.4rem .55rem}}
+@media print{nav,#days,header button,.actions,footer,.tip,#status{display:none}main{margin:0;box-shadow:none}textarea{border:none;resize:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1><span class="seal" aria-hidden="true"><i></i><i></i><i></i><i></i></span>大喜利の練習帳</h1><button class="primary" id="export">書き出す ↓</button></header>
+<nav aria-label="お題を選ぶ"><button id="prev">← 前へ</button><small id="count"></small><button id="next">次へ →</button></nav>
+<div id="days" role="group" aria-label="日ごとのお題。点は記入あり"></div>
+<article aria-live="polite" aria-atomic="true"><p id="number" class="kicker"></p><h2 id="scene"></h2><p id="task"></p></article>
+<details id="help"><summary>手が止まったら</summary><p id="hint"></p></details>
+<p class="tip">空欄があっても大丈夫。点は記入あり。初期設定では閉じると消えます。</p>
+<label class="tip"><input type="checkbox" id="persist"> このブラウザに入力を残す</label><small id="storeInfo">選ぶと全日分の回答と開いたお題の番号を、この端末のブラウザ内（ローカルストレージ）に自動保存します。共有端末ではほかの人にも読めます。解除すると保存分を消し、画面の入力は残します。</small>
+<div id="fields"></div>
+<div class="row"><small id="status" role="status"></small><button id="advance">次のお題へ →</button></div>
+<footer>
+<p>入力内容はこのページの中だけで扱います。外部への送信や公開はありません。保存を選ばない場合、お題を移っても入力は残りますが、閉じたり再読み込みしたりすると消えます。ブラウザの設定やファイルの移動で保存内容が読めなくなることがあります。大切な記録は書き出しておいてください。</p>
+<p class="tip">「書き出す」で、記入した日のお題と自分の回答をまとめて Markdown 形式で保存できます。共有する前に、個人が特定できる記述がないか確かめてください。</p>
+<div class="actions"><button id="save" class="primary">Markdownを書き出す ↓</button><button id="show">コピー用に表示</button></div>
+<div id="fallback" hidden><label for="copyarea">自分の記録</label><small>保存できないときは、下の文章を選択してメモなどにコピーしてください。</small><textarea id="copyarea" readonly rows="7"></textarea><button id="select">全文を選択</button></div>
+</footer>
+<noscript>この練習帳を使うには、JavaScript を有効にしたブラウザでファイルを開いてください。</noscript>
+</main>
+<script>
+'use strict';
+const prompts=[
+ [
+  "電車を降りてから、ポケットの中の切符をもう一度見た。",
+  "見本もAIも使わずに初稿を残す。"
+ ],
+ [
+  "新品の靴より、古い靴のほうが玄関の真ん中にある。",
+  "見えている事実と、自分が決めつけた理由を分ける。"
+ ],
+ [
+  "誰も座らない椅子が、毎朝少しずつ動いている。",
+  "片づける人、待つ人、通り過ぎる人に替える。"
+ ],
+ [
+  "喫茶店の二人が、注文する前に伝票を探している。",
+  "この10秒前と、10年後を想像する。"
+ ],
+ [
+  "引っ越した日、ひとつだけ段ボールを開けなかった。",
+  "「寂しい」「大切」を使わず、物を一つ登場させる。"
+ ],
+ [
+  "パン屋の行列で、先頭の人が最後尾に戻った。",
+  "最初は「鍵」を必ず使う。次に制約を外して書き直す。"
+ ],
+ [
+  "使っていない目覚まし時計が、正しい時刻を指している。",
+  "二つの答えを比べ、名詞を消して共通する仕組みを一文にする。"
+ ],
+ [
+  "商店街の閉店セールに、店主が並んでいる。",
+  "昨日の仕組みを思い出して使う。詰まったらメモを開く。"
+ ],
+ [
+  "図書館で、一冊だけ毎週同じページにしおりがある。",
+  "動機が正反対の二案を作り、見分ける方法も考える。"
+ ],
+ [
+  "駅の階段の、最後の一段だけ足音が小さい。",
+  "気づきを一文で書き、別の場所でも確かめられる予測にする。"
+ ],
+ [
+  "共同の傘立てに、雨がやんでから傘が増えた。",
+  "減らす前に、困っている人と、助かっている人を探す。"
+ ],
+ [
+  "運動会が終わった後、校庭に一本だけ白い線を引いた。",
+  "初稿から一語だけ消し、意味が変わる境目を見つける。"
+ ],
+ [
+  "映画が終わり、照明がつくと客席から小さな拍手が一回だけ聞こえた。",
+  "四つのうち一つを選ぶ。選ぶ前に、誰に何が届くか決める。"
+ ],
+ [
+  "閉店後の花屋で、空の花瓶に値札がついた。",
+  "見本もAIも使わず解く。初日と同じ時間を使う。"
+ ]
+];
+const $=id=>document.getElementById(id);
+const groups=[
+ ['一　普通の答えを一つ　／　1分',['まっすぐ答える']],
+ ['二　事情を三つ　／　2分',['人を替える','時間をずらす','損をする人、得をする人を替える']],
+ ['三　四つの答え　／　4分',['笑い　ひと言で','感動　ひと場面で','気づき　見方が変わる発見','問題解決　明日試す案、または守りたいこと']],
+ ['四　一つを直す　／　2分',['決め手を残した二稿']],
+ ['五　予想を残す　／　1分',['相手が最初に言いそうなこと']],
+ ['後日、聞けたときに',['実際に返ってきた言葉','次のお題に持っていく工夫']]
+];
+const labels=groups.flatMap(g=>g[1]);
+const key='oogiri-lab.workbook.v1';
+const pad=i=>String(i+1).padStart(2,'0');
+const qs=$('persist');
+const storeInfo=$('storeInfo');
+const notice=storeInfo.textContent;
+let today=0, entries=prompts.map(()=>labels.map(()=>''));
+const written=i=>entries[i].some(value=>value.trim().length);
+function noteWarning(text){
+ storeInfo.className='warning';
+ storeInfo.textContent=text+' 入力はMarkdownに書き出せます。';
+}
+try{
+ const raw=localStorage.getItem(key);
+ if(raw!==null){
+  const pack=JSON.parse(raw);
+  if(!Number.isInteger(pack.day)||pack.day<0||pack.day>=prompts.length||
+   !Array.isArray(pack.entries)||pack.entries.length!==prompts.length||
+   !pack.entries.every(set=>Array.isArray(set)&&set.length===labels.length&&set.every(v=>typeof v==='string')))throw Error();
+  entries=pack.entries;today=pack.day;qs.checked=true;
+ }
+}catch{
+ noteWarning('端末の保存領域を読み込めませんでした。自動保存は無効です。');
+}
+function store(){
+ if(!qs.checked)return;
+ try{
+  localStorage.setItem(key,JSON.stringify({day:today,entries}));
+  storeInfo.className='';storeInfo.textContent='自動保存中。'+notice;
+ }catch{
+  qs.checked=false;
+  noteWarning('端末に保存できません。以前の保存分が残っている可能性があります。');
+ }
+}
+qs.onchange=()=>{
+ if(qs.checked){store();return}
+ try{localStorage.removeItem(key);storeInfo.className='';storeInfo.textContent='保存分を消しました。'+notice}
+ catch{noteWarning('保存した内容を端末から消せませんでした。ブラウザのデータ管理をご確認ください。')}
+};
+const controls=[];
+for(const [title,names] of groups){
+ const h=document.createElement('div');h.className='group';h.textContent=title;$('fields').append(h);
+ for(const name of names){
+  const i=controls.length, l=document.createElement('label'), f=document.createElement('textarea');
+  f.id='answer'+i;f.rows=2;f.setAttribute('autocomplete','off');l.htmlFor=f.id;l.textContent=name;
+  f.oninput=()=>{
+   entries[today][i]=f.value;
+   adapt(f);update();store();
+   $('fallback').hidden=true;$('status').textContent='';
+  };
+  $('fields').append(l,f);controls.push(f);
+ }
+}
+function adapt(f){
+ f.style.height='auto';
+ f.style.height=Math.max(68,f.scrollHeight)+'px';
+}
+const tabs=prompts.map((p,i)=>{
+ const btn=document.createElement('button');btn.textContent=pad(i);
+ btn.onclick=()=>jump(i);$('days').append(btn);return btn;
+});
+function update(){
+ tabs.forEach((t,i)=>{
+  t.classList.toggle('written',written(i));
+  t.setAttribute('aria-label',(i+1)+'日目'+(written(i)?'、記入あり':''));
+  if(i===today)t.setAttribute('aria-current','step');else t.removeAttribute('aria-current');
+ });
+ $('count').textContent='記入あり　'+prompts.filter((_,i)=>written(i)).length+' ／ '+prompts.length+'日';
+}
+function render(){
+ $('number').textContent='第 '+pad(today)+' 日　／　約10分';
+ $('scene').textContent=prompts[today][0];$('hint').textContent=prompts[today][1];
+ $('task').textContent= today===0?'見本やAIを見ずに、まず自分の初稿を。':today===13?'初日と同じ時間で、見本やAIを使わずに。':'事情を三つ考えるとき、二つは同時には起こりえない話に。';
+ $('help').open=false;
+ $('prev').disabled=today===0;$('next').disabled=today===prompts.length-1;
+ $('advance').textContent=today===prompts.length-1?'書き出す ↓':'次のお題へ →';
+ controls.forEach((el,i)=>{el.value=entries[today][i];adapt(el)});
+ $('fallback').hidden=true;$('status').textContent='';update();
+}
+function jump(i){
+ if(i<0||i>=prompts.length)return;
+ today=i;render();store();window.scrollTo(0,0);
+}
+$('prev').onclick=()=>jump(today-1);
+$('next').onclick=()=>jump(today+1);
+$('advance').onclick=()=>today===prompts.length-1?download():jump(today+1);
+function markdown(){
+ const lines=['# 大喜利の練習帳',''];
+ prompts.forEach(([subject],day)=>{
+  if(!written(day))return;
+  lines.push('## '+(day+1)+'日目　'+subject,'');
+  entries[day].forEach((text,k)=>{
+   if(!text.trim())return;
+   lines.push('### '+labels[k],'',...text.split('\n').map(l=>'    '+l),'');
+  });
+ });
+ return lines.length>2?lines.join('\n'):'';
+}
+function showText(){
+ const md=markdown();
+ if(!md){$('count').textContent='まずは一言、書いてみよう';$('status').textContent='記入した日がありません。';return ''}
+ $('copyarea').value=md;$('fallback').hidden=false;
+ return md;
+}
+function copyView(){
+ if(showText())$('fallback').scrollIntoView({block:'nearest'});
+}
+function download(){
+ const content=showText();if(!content)return;
+ try{
+  const file=new Blob([content],{type:'text/markdown;charset=utf-8'});
+  const url=URL.createObjectURL(file);
+  const a=document.createElement('a');a.href=url;a.download='oogiri-notes.md';
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  $('status').textContent='保存できないときは下の文章をコピーできます。';
+ }catch{$('status').textContent='下の文章をコピーして保存してください。'}
+ $('fallback').scrollIntoView({block:'nearest'});
+}
+$('save').onclick=$('export').onclick=download;
+$('show').onclick=copyView;
+$('select').onclick=()=>{$('copyarea').focus();$('copyarea').select();$('copyarea').setSelectionRange(0,$('copyarea').value.length)};
+window.addEventListener('resize',()=>controls.forEach(adapt));
+render();
+</script>
+</body>
+</html>
