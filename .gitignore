@@ -1,0 +1,6 @@
+.DS_Store
+private/
+practice/entries/
+practice/oogiri-*.md
+*.local.md
+*.local.json
