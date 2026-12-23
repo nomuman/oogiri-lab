@@ -4,3 +4,8 @@ practice/entries/
 practice/oogiri-*.md
 *.local.md
 *.local.json
+__pycache__/
+*.pyc
+jp.jsonl
+images.zip
+oogiri-notes.md

@@ -15,6 +15,14 @@
 
 その先で、作り話にしていいことと、確かめなければいけないことが分かれる。ここを研究していく。
 
+## 自分でお題を見つける
+
+犬が毎朝、同じ電柱の前で止まる。犬にとって、ここが朝刊を読む場所だったら？　**「犬の新聞。きょうの一面は？」**
+
+- [日常からお題を拾う方法](notes/004-finding-prompts.md) ／ [散歩のあと、5分で一問](practice/fieldwork.md)
+- [10,307題と星が最多の回答をたどる](corpus/README.md) ／ [YouTubeの年間1位、7年分](corpus/youtube.md)
+- [回答からお題を逆算する練習帳を保存](https://raw.githubusercontent.com/nomuman/oogiri-lab/main/corpus/study.html) ／ [出題者と研究者の資料14件](references/question-finding.md)
+
 ## 読む、試す、書き足す
 
 - [最初のノート　冷蔵庫のひと口を、四度見る](notes/001-milk.md)
