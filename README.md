@@ -23,6 +23,12 @@
 - [10,307題と星が最多の回答をたどる](corpus/README.md) ／ [YouTubeの年間1位、7年分](corpus/youtube.md)
 - [回答からお題を逆算する練習帳を保存](https://raw.githubusercontent.com/nomuman/oogiri-lab/main/corpus/study.html) ／ [出題者と研究者の資料14件](references/question-finding.md)
 
+## 優れた起業家は、優れた大喜利の出題者なのか
+
+お客さんがラーメンを割って、紙コップで食べ始めた。もう答えが出ている。さて、何のお題だったんだろう？
+
+[研究ノート005　お客さんの答えから、お題をつくる](notes/005-entrepreneurs.md)　／　[起業とユーモアをめぐる資料](references/entrepreneurs.md)
+
 ## 読む、試す、書き足す
 
 - [最初のノート　冷蔵庫のひと口を、四度見る](notes/001-milk.md)
