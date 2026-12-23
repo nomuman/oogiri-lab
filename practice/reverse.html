@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>お題を逆算する｜OOGIRI LAB / 06</title>
+<style>
+:root{--ink:#173f38;--text:#203933;--muted:#586a60;--rust:#a13820;--rule:#d4d2bf;--paper:#fffdf6;--book:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+*{box-sizing:border-box}
+body{margin:0;background:#f3efe4;color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif;overflow-wrap:anywhere}
+main{max-width:1040px;margin:auto;padding:18px clamp(14px,4vw,40px) 54px}
+button,select,textarea{color:var(--ink);font:inherit;min-width:0;background:var(--paper);border:1px solid #bfc3b2;border-radius:8px}
+button,select,summary{cursor:pointer;min-height:44px;touch-action:manipulation}
+button,select{padding:7px 12px;line-height:1.45;font-size:.89rem;font-weight:600}
+button:hover,select:hover{border-color:var(--ink);background:#e9eee3}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #c75a34;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.row,.line{display:flex;align-items:center;gap:8px}.line{justify-content:space-between}
+.mast{font:700 .77rem/1.6 ui-monospace,monospace;letter-spacing:.11em;color:var(--ink);padding-bottom:10px;border-bottom:2px solid}
+.mast span{color:var(--rust)}
+#count{font:600 .78rem/1.6 system-ui,sans-serif;letter-spacing:.015em}
+.hero{margin:20px 0 16px}
+h1{font:700 clamp(1.56rem,6.4vw,2.8rem)/1.4 var(--book);letter-spacing:.055em;color:var(--ink)}
+.hero p{font-size:clamp(.85rem,2vw,1rem);margin-top:5px;color:var(--muted)}
+.art{width:clamp(73px,19vw,132px);flex:none;transform:rotate(-6deg)}
+.tools{margin-bottom:14px}
+.tools select{flex:auto;max-width:235px}
+.tools button{display:flex;justify-content:center;align-items:center;gap:6px}
+.tools svg{width:18px;height:18px;flex:none}
+#position{font-variant-numeric:tabular-nums;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.scene{background:var(--paper);border-radius:4px 4px 12px 12px;border:1px solid var(--rule);border-top:4px solid var(--ink);padding:18px clamp(17px,3vw,28px) 0;box-shadow:0 4px 0 #e5e0cf}
+.tag{color:var(--rust);font-weight:700;font-size:.82rem;letter-spacing:.05em}
+.case{font:700 .87rem ui-monospace,monospace;letter-spacing:.12em}
+#scene{font:700 clamp(1.15rem,3.3vw,1.47rem)/1.82 var(--book);color:var(--ink);margin:16px 0 19px;letter-spacing:.025em;white-space:pre-line}
+#scene:focus,#brand:focus{outline:none}
+nav{border-top:1px dashed #c6c7b6;padding:5px 0;font-size:.82rem;color:var(--muted)}
+nav button{border:1px solid transparent;padding-inline:6px}
+.scratch{padding:0 2px}
+.step{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:700;font-size:1rem;margin:18px 0 9px}
+.step:first-child{margin-top:0}
+.step span{font:italic 700 1rem Georgia,serif;color:var(--rust);border-bottom:2px solid #db815c;line-height:1.3}
+textarea{display:block;font-size:16px;resize:vertical;line-height:1.6;width:100%;padding:10px 12px;background:#fffdf8;min-height:50px}
+textarea::placeholder{color:#69766c;opacity:1;font-size:.92rem}
+.guesses{display:grid;gap:8px}
+.guesses label{display:flex;align-items:center;gap:10px;font:italic 700 1.1rem Georgia,serif;color:var(--rust)}
+.guesses textarea{font:400 16px/1.65 system-ui,sans-serif}
+.primary{background:var(--ink);border-color:var(--ink);color:white;font-size:1rem;padding:12px;width:100%;margin-top:18px;letter-spacing:.03em}
+.primary:hover{background:#285d4c}
+#answer{border-top:4px double #c29470;padding:17px 2px 0;scroll-margin-top:12px}
+#brand{font:700 1.6rem/1.4 var(--book);color:var(--ink);margin:6px 0}
+#answer h3{font-size:.85rem;color:var(--rust);margin:15px 0 3px}
+#question{font:700 1.16rem/1.7 var(--book)}
+#answer a{display:block;color:var(--ink);font-size:.88rem;text-underline-offset:4px}
+#answer .note{border-top:1px dashed #b6bcaa;padding-top:12px;margin:17px 0 6px}
+.note,footer{font-size:.82rem;color:var(--muted)}
+#store{margin-top:12px}
+.warn,.danger{color:var(--rust)}
+footer{margin-top:24px;padding-top:14px;border-top:1px solid #c1c4b5}
+footer .row{flex-wrap:wrap;margin-top:10px}
+footer button{font-size:.81rem}
+dialog{border:1px solid var(--rule);border-radius:12px;background:var(--paper);color:var(--ink);padding:20px;width:min(460px,94vw);max-height:85vh}
+dialog::backdrop{background:#102b2599}
+dialog h2{font-size:1.15rem}
+#numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(47px,1fr));gap:6px;margin:12px 0}
+#numbers button{padding:6px 0 11px;position:relative;background:#f7f4e9}
+#numbers [aria-current]{border:2px solid var(--ink)}
+#numbers .seen{background:#d6e7da}
+#numbers .written:after{content:"";width:5px;height:5px;border-radius:50%;background:var(--rust);position:absolute;bottom:5px;left:calc(50% - 2px)}
+@media(max-width:470px){.tools{gap:6px}.tools button,.tools select{padding:7px 8px;font-size:.82rem}.tools select{width:0;max-width:none}.hero{margin:16px 0}.tools button{gap:4px}.guesses textarea{min-height:63px}}
+@media(max-width:365px){.tools svg,.art{display:none}.mast{letter-spacing:.05em}#count{font-size:.73rem}}
+@media(min-width:780px){main{padding-top:30px}.hero{margin:22px 0}.layout{grid-template-columns:1fr 1fr;gap:22px 34px;align-items:start}.scratch{grid-column:2;grid-row:1 / span 2}.layout{grid-template-rows:auto 1fr}#answer{grid-column:1;grid-row:2}.tools{margin-bottom:22px}.step{margin-top:21px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="line mast"><div>OOGIRI LAB <span>/ 06</span></div><div id="count" aria-live="polite"></div></div>
+<div class="line hero">
+<div><h1>お題を逆算する</h1><p>目の前の工夫が「答え」だとしたら、<wbr>どんな「お題」があったんだろう。</p></div>
+<svg class="art" viewBox="0 0 132 91" fill="none" stroke="#173f38" stroke-linejoin="round" stroke-linecap="round" stroke-width="3" aria-hidden="true">
+<path d="M10 39 67 26 78 76 21 86Z" fill="#e3b15d"/>
+<path d="M16 24 74 16 82 68 24 76Z" fill="#fffdf6"/>
+<path d="m30 39 25-4m-23 14 21-3M34 59l18-3"/>
+<path d="m88 51 29 27q9 5 9-6L97 43Z" fill="#d5613e"/>
+<circle cx="79" cy="36" r="28" fill="#c9e1cc"/>
+<circle cx="79" cy="36" r="22" fill="#fffdf6" stroke-width="2"/>
+<path d="M71 30c0-12 19-11 16 0-1 5-9 6-9 11" stroke="#a13820" stroke-width="5"/>
+<circle cx="78" cy="49" r="2.7" fill="#a13820" stroke="none"/>
+<path d="m108 12 6-6m0 16 11-3m-87-6-3-8m-9 11-7-5" stroke="#a13820"/>
+</svg></div>
+</header>
+<div class="row tools">
+<select id="filter" aria-label="事例の種類"><option value="">すべての事例</option></select>
+<button id="browse" aria-haspopup="dialog"><svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M2 2h6v6H2zm8 0h6v6h-6zM2 10h6v6H2zm8 0h6v6h-6z"/></svg>一覧</button>
+<button id="shuffle"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 5q4 0 5 2m6 6q1 2 5 2M2 15c8 0 7-10 16-10m-3-3 3 3-3 3m0 4 3 3-3 3"/></svg>シャッフル</button>
+</div>
+<div class="layout">
+<section class="scene" aria-label="観察した場面">
+<div class="line tag"><span class="case" id="case"></span><span id="group"></span></div>
+<h2 id="scene" tabindex="-1"></h2>
+<nav class="line" aria-label="事例をめくる"><button id="prev">← 前へ</button><span id="position"></span><button id="next">次へ →</button></nav>
+</section>
+<section class="scratch" aria-label="自分のメモ">
+<h2 class="step"><span>01</span>なぜ、わざわざこうした？</h2>
+<div class="guesses">
+<label>A<textarea spellcheck="false" autocomplete="off" id="a" aria-label="理由 A" rows="2" placeholder="この人が手に入れたかったのは…"></textarea></label>
+<label>B<textarea spellcheck="false" autocomplete="off" id="b" aria-label="理由 B" rows="2" placeholder="もし A が外れなら、ほかにどんな理由が？"></textarea></label>
+</div>
+<label class="step" for="q"><span>02</span>この人のお題を一文で書く</label>
+<textarea spellcheck="false" autocomplete="off" id="q" rows="2" placeholder="どうすれば、＿＿のまま、＿＿できる？"></textarea>
+<label class="step" for="t"><span>03</span>何を見れば、A と B を見分けられる？</label>
+<textarea spellcheck="false" autocomplete="off" id="t" rows="2" placeholder="＿＿を変えてみる。A なら＿＿する。B なら＿＿する。"></textarea>
+<button class="primary" id="reveal" aria-expanded="false" aria-controls="answer">事例と見比べる</button>
+<p role="status" class="note" id="store"></p>
+</section>
+<section id="answer" aria-label="事例と見比べる" hidden>
+<p class="tag" id="stage"></p>
+<h2 tabindex="-1" id="brand"></h2>
+<p id="outcome"></p>
+<h3>お題を逆算すると</h3><p id="question"></p>
+<h3>確かめ方の一案</h3><p id="test"></p>
+<p class="note">お題と確かめ方は練習用に考えたものです。自分の仮説とどこが違いましたか。</p>
+<a id="source" target="_blank" rel="noopener noreferrer"></a>
+<button class="primary" id="again">次の事例へ →</button>
+</section>
+</div>
+<footer>
+<p>この練習帳はメモを外部に送信しません。共有端末ではほかの人に読まれることがあります。ブラウザの設定や履歴の削除で消えることがあるので、大切なメモは書き出してください。出典の閲覧には通信が必要です。</p>
+<div class="row"><button id="export">全メモを書き出す（.txt）</button><button id="clear" class="danger">このメモを消す</button><button id="reset" class="danger">全記録を消す</button></div>
+<p id="notice" role="status"></p>
+</footer>
+</main>
+<dialog id="picker" aria-labelledby="picktitle">
+<div class="line"><h2 id="picktitle">事例を選ぶ</h2><button id="close">閉じる</button></div>
+<div id="numbers"></div>
+<p class="note">緑は事例を開いたもの、赤い点はメモのあるものです。太枠は今の事例です。</p>
+</dialog>
+<script>
+'use strict';
+const cards = [{"id": "01", "brand": "Whatnot", "group": "他人の工夫", "stage": "事業転換", "scene": "コレクターが写真SNSの配信中、コメント欄に値段を書き合う。落札後は個別メッセージで支払いや発送の相談をしていた。", "question": "見せる、競る、届ける。楽しいのはどこまでで、面倒なのはどこから？", "outcome": "利用者が別のサービスで手作りしていたオークションを見て、収集品の売買サービスにライブ販売を取り込んだ。", "test": "競りが楽しいのか、仲間と話すのが楽しいのか。入札しなかった人も最後まで残るかを見る。", "source": "創業者対談・Scribble Ventures", "url": "https://www.scribble.vc/post/how-startups-win-an-inside-look-at-the-product-decisions-that-made-whatnot-a-3-7b-phenomena"}, {"id": "02", "brand": "PayPal", "group": "他人の工夫", "stage": "用途の発見", "scene": "ネットオークションの出品者が、使いたい決済会社のロゴを自分でボタンに加工し、掲載許可を求めてきた。", "question": "代金の受け取り方を、買う前の人に一瞬で伝えるには？", "outcome": "チームがeBayで自社名を検索すると数百件の出品がヒット。出品者が貼り付けられる公式ボタンを作った。", "test": "ロゴの信用が欲しいのか、送金の手間を減らしたいのか。表示だけの印と支払いまで進めるボタンで何が変わるか。", "source": "当事者・David Sacksの回想", "url": "https://sacks.substack.com/p/the-sharp-startup-when-paypal-found-product-market-fit-5ba47ad35d0b"}, {"id": "03", "brand": "Pinterest", "group": "他人の工夫", "stage": "事業転換", "scene": "買い物アプリの利用者が、商品を買わずに、写真を自分宛てにメールしていた。", "question": "買うかどうか決める前の「これ、いいな」は、どこに置く？", "outcome": "Toteでのこの行動と創業者自身の収集好きが重なった。仲間と画像を集める新サービスに取り組んだ。", "test": "購入候補なら価格や在庫、収集なら並べ方が気になるはず。翌日メールを開いて何をしたか聞く。", "source": "創業者取材・Fast Company", "url": "https://www.fastcompany.com/1670681/ben-silbermann-pinterest"}, {"id": "04", "brand": "WhatsApp", "group": "他人の工夫", "stage": "事業転換", "scene": "連絡先の近況欄に友人が「元気？」と書く。変更通知を受けた別の友人が、自分の近況欄で返事をする。", "question": "全員向けの名札を、一対一の会話に変えたくなるのはいつ？", "outcome": "近況の書き換えで会話が始まったのを創業者が見て、次の版にメッセージ機能を加えた。", "test": "みんなに見せたい遊びか、相手を決めたい会話か。返事の宛先を選べると誰を選ぶか。", "source": "初期利用者・創業者取材・Forbes", "url": "https://www.forbes.com/sites/parmyolson/2014/02/19/exclusive-inside-story-how-jan-koum-built-whatsapp-into-facebooks-new-19-billion-baby/"}, {"id": "05", "brand": "Instagram", "group": "他人の工夫", "stage": "事業転換", "scene": "場所を記録できるアプリなのに、人が続けていたのは他のアプリで加工した正方形の写真を投稿すること。その投稿には特に反応が多かった。", "question": "人に見せたくなる一枚を、撮ったその場で仕上げて渡すには？", "outcome": "Burbnのチームは、写真にフィルターをかけて共有する体験に集中した。", "test": "加工が好きなのか、人から返事が欲しいのか。次の投稿の直前に何を見ているか聞く。", "source": "創業者取材・Kevin Systrom", "url": "https://www.startups.com/founder-interviews/kevin-systrom"}, {"id": "06", "brand": "Meesho", "group": "他人の工夫", "stage": "事業転換", "scene": "個人が自分で仕入れ先と配送手段を見つけ、メッセージアプリの中で店を営んでいた。", "question": "商売の得意な人が一人で揃えた裏方を、初めての人にも貸せないか？", "outcome": "当初はインドで既に販売している人を支援。対象が少ないと分かり、これから売り手になる人にも使えるように事業を変えた。", "test": "販売したい人を止めているのは仕入れか、最初の顧客か。片方だけ手伝って最初の取引まで進むか見る。", "source": "創業者取材・Y Combinator", "url": "https://www.ycombinator.com/blog/vidit-aatrey-on-building-meesho-indias-top-reselling-platform-with-adora-cheung"}, {"id": "07", "brand": "Substack", "group": "他人の工夫", "stage": "創業", "scene": "一人の書き手が、ウェブとメールを組み合わせた有料の読み物を届けるため、いくつものツールをつないでいた。", "question": "文章を書く以外の仕事を、丸ごと引き受けたら誰が書き始める？", "outcome": "Stratecheryの仕組みに着目。文章を届けて購読料を受け取るための道具をまとめた。", "test": "何が執筆を止めているか。配信と決済をこちらで引き受けたら、書き手は翌週も原稿を用意するか。", "source": "創業チームの記録・Substack", "url": "https://on.substack.com/p/two-years-of-substack"}, {"id": "08", "brand": "Cameo", "group": "他人の工夫", "stage": "創業", "scene": "友人が初めて父親になった。知り合いを通じて、その人の好きなチームの選手にお祝い動画を撮ってもらった。", "question": "サインが、世界で一人にしか通じないお祝いの言葉だったら？", "outcome": "創業者はこの動画を見せられ、著名人に個人向け動画を頼めるサービスを始めた。", "test": "欲しいのは有名人の姿か、自分への呼びかけか。受け取った人が誰かに見せたくなる箇所を聞く。", "source": "創業者取材・Bessemer Venture Partners", "url": "https://www.bvp.com/atlas/steven-galanis"}, {"id": "09", "brand": "Q-tips", "group": "他人の工夫", "stage": "創業", "scene": "家庭で、妻がつまようじの先にひとつまみの綿を取り付けていた。", "question": "使うたびに小さな道具を作らずに済むようにするには？", "outcome": "レオ・ガーステンザンがこの様子から、あらかじめ綿を取り付けた綿棒の製造を着想し、ベビー用品の会社を始めた。", "test": "手作りの理由は手に入りにくさか、量を調整したいからか。毎回同じ形に作っていたかを聞く。", "source": "ブランド沿革・Q-tips", "url": "https://www.qtips.com/pages/about-us"}, {"id": "10", "brand": "Kitty Litter", "group": "他人の工夫", "stage": "新事業", "scene": "猫のトイレに灰を使っていた家で、床じゅうに黒い足跡がついた。近所の倉庫に砂をもらいに来た。", "question": "猫のトイレを、家じゅうに持ち歩かせないためには？", "outcome": "エド・ローは砂の代わりに吸収用の粘土を渡した。近所の人が追加をもらいに戻り、事業部を作って販売した。", "test": "一度もらっただけか、わざわざ取りに戻ったか。どの手間が減ったときに再び選ぶのかを聞く。", "source": "財団史・Edward Lowe Foundation", "url": "https://edwardlowe.org/the-1940s/"}, {"id": "11", "brand": "Play-Doh", "group": "他人の工夫", "stage": "新事業", "scene": "幼児の造形遊びに向く素材を探していた先生が、飾り作りの記事を読んで壁紙用の掃除材を試した。", "question": "小さな手でも形を作れて、先生もまた出したくなるものは？", "outcome": "先生のケイ・ズフォールがメーカー側に用途を伝えた。マクビッカーは子会社を設け、造形用の玩具として販売した。", "test": "子どもがまた選ぶ理由と、先生がまた用意する理由は同じか。両方に別々に聞く。", "source": "博物館関係者取材・Smithsonian Magazine", "url": "https://www.smithsonianmag.com/innovation/accidental-invention-play-doh-180973527/"}, {"id": "12", "brand": "QuickBooks", "group": "他人の工夫", "stage": "新事業", "scene": "家庭向けの家計管理ソフトを、仕事場で帳簿をつけるのに使う人がいた。同じ価格帯に事業用の会計ソフトもあった。", "question": "帳簿は必要。でも会計を仕事にしたくない人に、どんな画面を渡す？", "outcome": "Intuitの共同創業者は調査で職場利用に気づき、本人に尋ねて小切手帳のような操作の手軽さを知った。小規模事業向け会計ソフトへ展開した。", "test": "使い慣れているからか、操作が簡単だからか。初めて使う人が説明なしで一件記帳できるか見る。", "source": "創業者講演・Wisconsin School of Business", "url": "https://business.wisc.edu/news/savor-surprises-a-conversation-with-intuit-co-founder-scott-cook/"}, {"id": "13", "brand": "Zomato", "group": "他人の工夫", "stage": "創業", "scene": "職場の食堂に紙の出前メニューの束が一つ。紛失防止で席へ持ち帰れず、何を注文するか決めるために同僚が列を作る。", "question": "料理が届くより前にできてしまった行列をどう消す？", "outcome": "創業者たちは紙をスキャンして社内サイトに掲載。繰り返し見られることを確認し、対象を社外の店へ広げた。", "test": "困っているのは注文か閲覧か。注文機能をつけず、メニューだけで明日も見に来るか。", "source": "創業者取材・Entrepreneur", "url": "https://mena.entrepreneur.com/entrepreneurs/batting-it-out-of-the-park-zomato-founder-and-ceo/302209"}, {"id": "14", "brand": "Gojek", "group": "他人の工夫", "stage": "用途の発見", "scene": "バイクタクシーの配車を受け付ける電話に、企業から荷物を配達してほしいという連絡が入り始めた。", "question": "急いでいるのが人ではなく荷物の日、同じ電話は使える？", "outcome": "創業者によると、知人や家族の配車依頼から始めたコールセンターに配送依頼が集まり、企業向けの配送も担うようになった。", "test": "たまたま一度の急ぎ便か。依頼元と届け先の組み合わせが週をまたいでも繰り返すか調べる。", "source": "創業者取材・The Economic Times", "url": "https://economictimes.indiatimes.com/small-biz/hr-leadership/people/go-jek-books-a-long-ride-with-indian-startups/articleshow/55306892.cms"}, {"id": "15", "brand": "mt", "group": "他人の工夫", "stage": "新事業", "scene": "工業用の養生テープが好きな女性3人が、小さな本を作ってメーカーに見せ、新しい色を求めた。", "question": "貼ったあと剥がすためのテープを、貼ったまま見ていたくするには？", "outcome": "カモ井加工紙が色の要望に応え、20色のマスキングテープを開発。新しい使い道を先に示したのは利用者側だった。", "test": "色そのものが欲しいのか、組み合わせが楽しいのか。色見本を渡すと一色だけ選ぶか、複数を並べ始めるか。", "source": "公式・カモ井加工紙", "url": "https://www.masking-tape.jp/brand/story/"}, {"id": "16", "brand": "ワークマン イージス", "group": "他人の工夫", "stage": "商品展開", "scene": "雪の多い地域向けの防寒作業服が、バイクに乗る人にも選ばれていた。", "question": "作業着のまま走り出したら、どこに何が足りなくなる？", "outcome": "ワークマンはバイク向けに肩や腕へ反射プリントを施したモデルも展開した。", "test": "安さで選んだのか、走るときに欲しい性能があるのか。同じ値段の二着をどこから見比べるか。", "source": "公式・ワークマン", "url": "https://www.workman.co.jp/news/%E3%80%90aegis-reborn%E3%80%91-%E3%83%AF%E3%83%BC%E3%82%AF%E3%83%9E%E3%83%B3%E3%81%AE%E4%BC%9D%E8%AA%AC%E7%9A%84%E3%81%AA%E8%A3%BD%E5%93%81%E3%82%A4%E3%83%BC%E3%82%B8%E3%82%B9%E3%81%8C%E5%86%8D"}, {"id": "17", "brand": "ポカリスエット", "group": "他人の工夫", "stage": "商品開発", "scene": "研究員が、手術を終えた医師が水分を補うために点滴液を飲んでいるところを見た。", "question": "汗で失ったものを、ふだんの飲み物でどう補う？", "outcome": "大塚製薬の記録では、これが水分と電解質を補う飲料を考えるヒントの一つになった。医療用製品の転用を勧める例ではない。", "test": "専門職特有の状況は何か。一般の人が普段の飲料を選び直す場面もあるか聞く。", "source": "公式・大塚製薬", "url": "https://www.otsuka.co.jp/nutraceutical/about/rehydration/ionsupply/pocarisweat/"}, {"id": "18", "brand": "M-PESA", "group": "他人の工夫", "stage": "試験運用からの展開", "scene": "銀行が閉まっても代理店は開いている。ある事業者は融資の返済を想定した携帯サービスに、現金を一晩預けていた。", "question": "閉店後の売上金を、翌朝までどこに置く？", "outcome": "試験中に見つかった使い方の一つ。チームが商用化で中心に据えたのは故郷への送金だった。夜間の保管は採用した主題ではない。", "test": "安全のためか、営業時間の差か。銀行と代理店が同時に閉まる場所でも起きるか。", "source": "開発当事者・HughesとLonie", "url": "https://www.gsma.com/solutions-and-impact/connectivity-for-good/mobile-for-development/wp-content/uploads/2012/06/innovationsarticleonmpesa_0_d_14.pdf#page=12"}, {"id": "19", "brand": "Kleenex", "group": "他人の工夫", "stage": "用途の発見", "scene": "化粧用クリームを拭き取る紙の会社に、風邪のときに便利だという利用者の手紙が相次いだ。", "question": "毎回、洗いたてのハンカチを使うことはできる？", "outcome": "会社は使ったら捨てられるハンカチという位置づけで売り出した。使い方を言葉にしたのも利用者だった。", "test": "自分の鼻をかむためか、洗濯を減らすためか。買い足す人と使う人は同じかを確かめる。", "source": "ブランド沿革・Kleenex", "url": "https://www.kleenex.com/en-us/about-us/our-history"}, {"id": "20", "brand": "Slip ’N Slide", "group": "他人の工夫", "stage": "商品化", "scene": "暑い日に子どもたちが家の前のコンクリートにホースで水をまき、滑って遊んでいた。", "question": "庭に、夏だけ川の一部を敷けないか？", "outcome": "父親のロバート・キャリアが防水の合皮で滑る面を作り、やがて玩具メーカーが製品化した。", "test": "水遊びが楽しいのか、滑るのが楽しいのか。過去の遊びで何を繰り返していたか聞く。危険な動作は再現しない。", "source": "発明史・Smithsonian Magazine", "url": "https://www.smithsonianmag.com/innovation/accidental-invention-slip-n-slide-180975236/"}, {"id": "21", "brand": "Wise", "group": "自分たちの工夫", "stage": "創業", "scene": "一人はユーロで稼ぎ、ポンドが要る。友人はその逆。毎月レートを調べ、互いに相手の必要な国の口座へ振り込んだ。", "question": "二人ともお金を国境の向こうへ届けたい。お金のほうは国境を越えずに済まないか？", "outcome": "二人のやりくりから国際送金の会社TransferWiseが生まれ、のちにWiseとなった。", "test": "便利なのは手数料か、待ち時間か。直近の送金でどちらのために手段を変えたか聞く。", "source": "公式・Wise", "url": "https://wise.com/us/about/our-story"}, {"id": "22", "brand": "Slack", "group": "自分たちの工夫", "stage": "事業転換", "scene": "ゲーム開発チームが、離席中に読めなかったチャットを後で読めるよう自作のボットに記録させた。入社した人には、入社前の会話まで残っていた。", "question": "新入社員が、去年の会議にあとから参加するには？", "outcome": "チームは記録を検索できるようにした。ゲームを終了するとき、自分たちが使っていたコミュニケーションの仕組みを製品にした。", "test": "未読を取り戻したいのか、決定の理由を探したいのか。直近に検索した会話が何日前のものか聞く。", "source": "創業者対談・Masters of Scaleの記録", "url": "https://gwern.net/doc/technology/2019-07-mastersofscale-episode13-stewartbutterfield.pdf#page=12"}, {"id": "23", "brand": "SPANX", "group": "自分たちの工夫", "stage": "創業", "scene": "白いパンツの下に着たい下着がない。パーティーの支度中、手持ちの補整ストッキングの足先を切った。", "question": "欲しい締めつけだけを残して、足元は自由にするには？", "outcome": "サラ・ブレイクリーが自分のためにした加工を出発点に、試作を重ねてブランドを立ち上げた。", "test": "一晩限りの服装への対応か。違う服を着るときも同じ加工をしてきたか聞く。", "source": "ブランド沿革・SPANX", "url": "https://spanx.com/pages/about-us"}, {"id": "24", "brand": "メリタ", "group": "自分たちの工夫", "stage": "創業の原点", "scene": "コーヒーの底に残る粉が気になり、真鍮の器の底に穴をあけ、息子の学習帳の吸い取り紙を敷いた。", "question": "最後のひと口まで、粉を気にせず飲むには？", "outcome": "メリタ・ベンツの家庭での試みが紙のコーヒーフィルターにつながった。", "test": "味と片付けのどちらに手間をかけるか。淹れ終えた食卓で最初に何を片付けるか聞く。", "source": "公式・Melitta Group", "url": "https://www.melitta-group.com/en/unternehmen/unsere-geschichte/1908-0-Eine-geniale-Erfindung"}, {"id": "25", "brand": "Travelpro", "group": "自分たちの工夫", "stage": "創業", "scene": "パイロットが旅行かばんに車輪を二つと長い持ち手を付け、かばんを立てたまま転がすようにした。", "question": "人混みで、自分一人分の幅で荷物まで移動させるには？", "outcome": "ロバート・プラスは乗務員仲間に販売し、やがてTravelproを設立。車輪付きかばん自体には先行例がある。", "test": "軽さか、取り回しか。持ち上げる場面と通路を曲がる場面でどこに困るかを比べる。", "source": "発明者取材記事の再録・Northwest Airlines History Center", "url": "https://northwestairlineshistory.org/wp-content/uploads/2025/12/Contrails-199-Aug2016.pdf#page=48"}, {"id": "26", "brand": "GoPro", "group": "自分たちの工夫", "stage": "商品展開", "scene": "手首用のカメラを、レース車両のロールバーに取り付けてみた。", "question": "カメラを持てない瞬間を、ほかに何に持ってもらう？", "outcome": "創業者が自分で試した映像から、手首専用からさまざまな装備に取り付ける方向へ広げた。", "test": "手が自由になることか、普段は置けない視点か。使い手が保存した映像の視点を聞く。", "source": "創業者取材・Design Engine", "url": "https://design-engine.com/gopro-with-founderinventor-nick-woodman/"}, {"id": "27", "brand": "Airbnb", "group": "自分たちの工夫", "stage": "創業", "scene": "家賃の支払いに困った同居人二人が、デザイン会議の参加者3人を自宅に泊めた。", "question": "街に人が集中する数日だけ、ごく普通の家が宿になるには？", "outcome": "最初のホストだった二人に仲間が加わり、ほかの人もホストになれる仕組みを作った。", "test": "会議のある日だけ必要か。通常の週末も貸したい人と泊まりたい人の双方がいるかを見る。", "source": "創業者の記録・Airbnb", "url": "https://news.airbnb.com/an-important-announcement-from-airbnb"}, {"id": "28", "brand": "Nalgene", "group": "自分たちの工夫", "stage": "商品展開", "scene": "山歩きが好きな科学者たちが、研究室の軽くて丈夫で液漏れしにくいボトルを山に持っていった。", "question": "山道で実験器具が水筒に勝つとしたら、どの瞬間？", "outcome": "メーカーは自社の科学者の転用を、アウトドア用ボトルという新しい市場のきっかけとして記録している。", "test": "手近だから持ち出したのか、性能を選んだのか。専用の水筒がある次の山行でも選んだか。", "source": "ブランド沿革・Nalgene", "url": "https://nalgene.com/our-story/"}, {"id": "29", "brand": "ポスト・イット", "group": "自分たちの工夫", "stage": "商品開発", "scene": "讃美歌集から紙片のしおりが落ちた。研究者が端だけにのりをつけて作り直す。ある日、そのしおりに上司への伝言を書いた。", "question": "相手の書類に、あとを残さずひと言だけ割り込むには？", "outcome": "アート・フライは伝言に使ったとき、貼れるしおりがメモにもなると気づいた。", "test": "必要なのは場所に印をつけることか、相手に伝えることか。紙片を外すのが誰かを見る。", "source": "公式社史・3M", "url": "https://multimedia.3m.com/mws/media/171240O/3m-century-of-innovation-book.pdf#page=46"}, {"id": "30", "brand": "手ぶら登園", "group": "比較用", "stage": "新事業", "scene": "保育所で朝、保護者が一枚ずつ名前を書いたおむつを持ち込む。使用済みのものも持ち帰る。", "question": "全員が同じ種類の消耗品を使うなら、一枚ずつ持ち主を決めずに済む？", "outcome": "保育所運営でこの負担に気づいたBABYJOBが、おむつの定額サービスを始めた。ここで見えたのは制度に伴う作業。", "test": "記名か、運搬か、在庫切れか。最後に慌てた朝に何が起きたか、家庭と園の両方に聞く。", "source": "事業者取材・Forbes JAPAN", "url": "https://forbesjapan.com/articles/detail/49189/page2"}, {"id": "31", "brand": "DoorDash", "group": "比較用", "stage": "創業", "scene": "菓子店には配達してほしいという注文があった。でも届ける手がなくて店は断っていた。", "question": "受けられなかった注文だけを集めたら、どんな店が開ける？", "outcome": "創業者たちは飲食店のメニューと電話番号を載せたページを用意し、実際に入った注文を自分たちで届けた。", "test": "食べたい人がいることと配送料を負担しても注文することは別。料金を示した後の注文を数える。", "source": "創業者講演の紹介・Startup Archive", "url": "https://www.startuparchive.org/p/stanley-tang-shares-three-lessons-from-the-founding-story-of-doordash"}, {"id": "32", "brand": "OXO", "group": "比較用", "stage": "創業", "scene": "妻が、手の痛みで野菜の皮むき器をうまく握れずにいる。", "question": "皮をむく腕前は変わっていないのに、道具のほうが握りにくくなったら？", "outcome": "サム・ファーバーが妻の様子から握りやすい持ち手を追究した。道具を自作する前の困難に気づいた例。", "test": "負担があるのは握る瞬間か、引く動作か。刃を使わずに、手の置き方を見せてもらう。", "source": "公式・OXO", "url": "https://www.oxo.com/blog/behind-the-scenes/behind-design-oxos-iconic-good-grips-handles"}, {"id": "33", "brand": "FlexStraw", "group": "比較用", "stage": "創業", "scene": "店のカウンターで子どもが、まっすぐなストローでうまく飲めない。", "question": "子どもがストローに届かないとき、ストローから迎えに行けないか？", "outcome": "父ジョセフ・フリードマンが紙ストローに溝を作って曲げられるようにし、会社を設立。初期の売り先には医師もいた。", "test": "困るのは身長のせいか、姿勢を変えられないからか。別の高さや姿勢でも同じ場面が起きるか考える。", "source": "発明史・Smithsonian Lemelson Center", "url": "https://invention.si.edu/sites/default/files/Kid-friendly-Inventor-Profile-Joseph-Friedman.pdf#page=1"}, {"id": "34", "brand": "Rent the Runway", "group": "比較用", "stage": "創業", "scene": "妹が結婚式のために2,000ドルのドレスを購入し、カードの支払いを抱えた。", "question": "その一日の装いだけを買って、クローゼットは増やさずに済む？", "outcome": "ジェン・ハイマンが妹の出費からレンタルを着想し、友人と事業に取り組んだ。妹は実際に購入していた。", "test": "特別な日の装いが欲しいのか、思い出として残したいのか。その後ドレスをどうしたか聞く。", "source": "公式・Rent the Runway", "url": "https://www.renttherunway.com/about-us/story"}, {"id": "35", "brand": "家族アルバム みてね", "group": "比較用", "stage": "新事業", "scene": "子どもの写真や動画が増えた。いくつもアルバムサービスを試しても、整理して家族で共有し、あとで見返す流れがしっくりこない。", "question": "撮った直後のうれしさと、数年後に探す楽しさを、同じ場所に置くには？", "outcome": "笠原健治さんは自分の感じた課題がほかの家族にもあるかアンケートや聞き取りで調べ、家族向けに開発した。", "test": "送ることか、探し直すことか。最後に家族に送った日と、最後に過去の一枚を探した日を別々に聞く。", "source": "開発者講演・ビジネス＋IT", "url": "https://www.sbbit.jp/article/cont1/74183"}, {"id": "36", "brand": "元禄寿司", "group": "比較用", "stage": "業態開発", "scene": "ビール工場で、ベルトコンベアが次々に物を運んでいた。", "question": "お客さんが座って待っている間、注文の候補のほうからやってきたら？", "outcome": "白石義明が製造ラインをヒントに旋回式食事台を開発。工場では本来の用途であり、発見の中心は他業種への移植。", "test": "選びやすさと運ぶ手間は別。メニューだけを回した場合に何が残るか想像してみる。", "source": "公式・元禄寿司", "url": "https://mawaru-genrokuzusi.co.jp/history/"}];
+const $ = id => document.getElementById(id);
+const fields = ['a','b','q','t'];
+const key = 'oogiri-lab.06.v1';
+let data = {}, available = true;
+try {
+  const parsed = JSON.parse(localStorage.getItem(key) || '{}');
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) data = parsed;
+  localStorage.setItem(key, JSON.stringify(data));
+} catch { available = false; }
+let group = cards.some(c => c.group === data.group) ? data.group : '';
+const filtered = () => cards.filter(c => !group || c.group === group);
+let list = filtered();
+let current = list.find(c => c.id === data.at) || list[0];
+for (const g of new Set(cards.map(c => c.group))) $('filter').add(new Option(g,g));
+$('filter').value = group;
+const record = c => data[c.id] || {};
+const hasNote = c => fields.some(f => record(c)[f]?.trim());
+function status(){
+  $('store').classList.toggle('warn',!available);
+  $('store').textContent = available ? 'メモと閲覧記録はこのブラウザに自動保存します。' : '自動保存が使えません。閉じる前にメモを書き出してください。';
+  $('count').textContent = '見比べた事例　' + cards.filter(c => record(c).seen).length + ' / ' + cards.length;
+  $('clear').disabled = !hasNote(current);
+  $('export').disabled = !cards.some(hasNote);
+}
+function save(){
+  data.at = current.id;
+  data.group = group;
+  if (available) {
+    try { localStorage.setItem(key,JSON.stringify(data)); }
+    catch { available = false; }
+  }
+  status();
+}
+function update(patch){
+  data[current.id] = {...record(current), ...patch};
+  save();
+}
+function hide(){
+  $('answer').hidden = true;
+  $('reveal').setAttribute('aria-expanded','false');
+  $('reveal').textContent = '事例と見比べる';
+  for (const f of ['stage','brand','question','outcome','test','source']) $(f).textContent = '';
+  $('source').removeAttribute('href');
+}
+function render(c, focus=true){
+  current = c;
+  hide();
+  $('notice').textContent = '';
+  $('case').textContent = 'CASE ' + c.id;
+  $('group').textContent = c.group;
+  $('scene').textContent = c.scene;
+  $('position').textContent = (list.indexOf(c)+1) + ' / ' + list.length;
+  for (const f of fields) $(f).value = record(c)[f] || '';
+  for (const id of ['next','prev','again','shuffle']) $(id).disabled = list.length < 2;
+  save();
+  if (focus) {
+    $('scene').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+for (const f of fields) $(f).oninput = () => update({[f]:$(f).value});
+$('reveal').onclick = () => {
+  if (!$('answer').hidden) { hide(); return; }
+  update({seen:true});
+  for (const f of ['stage','brand','question','outcome','test']) $(f).textContent = current[f];
+  $('source').textContent = '出典　' + current.source + ' ↗';
+  if (/^https?:\/\//i.test(current.url)) $('source').href = current.url;
+  $('answer').hidden = false;
+  $('reveal').setAttribute('aria-expanded','true');
+  $('reveal').textContent = '事例を隠す';
+  $('brand').focus({preventScroll:true});
+  $('answer').scrollIntoView({block:$('answer').offsetHeight > window.innerHeight - 20 ? 'start' : 'nearest'});
+};
+function step(n){ render(list[(list.indexOf(current)+n+list.length)%list.length]); }
+$('prev').onclick = () => step(-1);
+$('next').onclick = $('again').onclick = () => step(1);
+$('filter').onchange = () => {
+  group = $('filter').value;
+  list = filtered();
+  render(list[0]);
+};
+$('shuffle').onclick = () => {
+  for(let i=list.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [list[i],list[j]] = [list[j],list[i]];
+  }
+  if (list[0] === current) list.push(list.shift());
+  render(list[0]);
+};
+$('browse').onclick = () => {
+  $('numbers').replaceChildren();
+  for (const c of list) {
+    const b = document.createElement('button');
+    b.textContent = c.id;
+    b.setAttribute('aria-label',c.id+' '+c.group+(record(c).seen?' 閲覧済み':'')+(hasNote(c)?' メモあり':''));
+    if(c === current) b.setAttribute('aria-current','true');
+    b.classList.toggle('seen', !!record(c).seen);
+    b.classList.toggle('written',hasNote(c));
+    b.onclick = () => { $('picker').close(); render(c); };
+    $('numbers').append(b);
+  }
+  $('picker').showModal();
+};
+$('close').onclick = () => $('picker').close();
+$('export').onclick = () => {
+  const labels = ['理由 A','理由 B','お題','確かめ方'];
+  const blocks = cards.filter(hasNote).map(c => [
+    'CASE ' + c.id + '　' + c.group, c.scene, '',
+    ...fields.map((f,i) => '【'+labels[i]+'】\n'+(record(c)[f]||''))
+  ].join('\n'));
+  const blob = new Blob(['\uFEFFお題を逆算する　練習メモ\n\n'+blocks.join('\n\n────────────\n\n')+'\n'],{type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'oogiri-lab-06-'+new Date().toISOString().slice(0,10)+'.txt';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href),60000);
+};
+$('clear').onclick = () => {
+  if(!confirm('事例 '+current.id+' のメモを消しますか？　元に戻せません。')) return;
+  for(const f of fields) { $(f).value = ''; delete data[current.id][f]; }
+  save();
+  $('notice').textContent = 'この事例のメモを消しました。';
+};
+$('reset').onclick = () => {
+  if(!confirm('この練習帳の全メモと閲覧記録を消しますか？　元に戻せません。')) return;
+  data = {};
+  group = $('filter').value = '';
+  list = filtered();
+  render(list[0],false);
+  try { localStorage.removeItem(key); $('notice').textContent = '全記録を消しました。'; }
+  catch { $('notice').textContent = '開いているページの記録を消しました。ブラウザ内の保存記録は確認できません。'; }
+};
+render(current,false);
+</script>
+</body>
+</html>

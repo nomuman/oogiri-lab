@@ -29,6 +29,14 @@
 
 [研究ノート005　お客さんの答えから、お題をつくる](notes/005-entrepreneurs.md)　／　[起業とユーモアをめぐる資料](references/entrepreneurs.md)
 
+## この人は、何のお題に答えているんだろう。
+
+買い物アプリを開いた人が、買わずに写真だけ自分宛てに送った。翌日、その人は何をするだろう？
+
+- [研究ノート006　先にある「答え」から逆算する](notes/006-workarounds.md)　日常で試す5分の練習と7日間の記録法。
+- [36の場面から、社名を隠して一問ずつ試す](practice/reverse.md)　／　[書き込める練習帳を保存](https://raw.githubusercontent.com/nomuman/oogiri-lab/main/practice/reverse.html)（ブラウザで開く）
+- [事例と研究の出典47件](references/workarounds.md)　創業から既存品の転用まで、何が見えたかをたどる。
+
 ## 読む、試す、書き足す
 
 - [最初のノート　冷蔵庫のひと口を、四度見る](notes/001-milk.md)

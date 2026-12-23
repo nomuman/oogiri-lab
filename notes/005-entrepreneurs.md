@@ -89,4 +89,4 @@
 
 最後に、数字とは別に一つだけ観察してみたい。翌朝、誰かが「昨日のお題、もう一つ思いついた」と言いに来るだろうか。
 
-[一つ前のノート](004-finding-prompts.md)　／　[資料47〜59](../references/entrepreneurs.md)　／　[研究の目次](README.md)
+[一つ前のノート](004-finding-prompts.md)　／　[次のノート　先にある答えを拾う](006-workarounds.md)　／　[資料47〜59](../references/entrepreneurs.md)　／　[研究の目次](README.md)
