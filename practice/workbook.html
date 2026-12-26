@@ -304,7 +304,7 @@ $('guess').onclick=()=>{
  function reveal(scene,same){
   options.hidden=$('custom').hidden=true;
   $('reveal').textContent=same
-   ?(en?'Same scene. Which word gave it away?':'同じ場面でした。決め手になった一語は？')
+   ?sceneAt(today)+'\n\n'+(en?'Same scene. Which word gave it away?':'同じ場面でした。決め手になった一語は？')
    :en?`You pictured: ${scene}\n\nThe writer started here: ${sceneAt(today)}`
    :`読んだ人の場面　${scene}\n\n書いた人の場面　${sceneAt(today)}`;
   $('changeLabel').textContent=same

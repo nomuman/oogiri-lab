@@ -93,6 +93,10 @@ for (const engine of [chromium, webkit]) {
     await page.locator("#guess").click();
     await dialog.getByRole("button", { name:/ポケットの中の切符/ }).click();
     assert.match(await dialog.locator("#reveal").innerText(), /同じ/);
+    const prompt = await page.textContent("#scene");
+    await page.fill("#variation", "改札");
+    assert.equal((await dialog.innerText()).split(prompt).length, 2);
+    assert.equal(await dialog.locator("#reply").textContent(), answer);
     await page.locator("#return").click();
     await page.locator("#next").click();
     assert.ok(await page.locator("#guess").isHidden());
@@ -132,6 +136,12 @@ for (const engine of [chromium, webkit]) {
       await page.waitForFunction(() => !document.querySelector("#variation").value);
       assert.equal(await page.inputValue("#imagined"), "");
       assert.equal(await line.inputValue(), "昨日の改札ですよ");
+      await page.locator("#guess").click();
+      const original = await page.textContent(english ? "#englishScene" : "#scene");
+      await page.locator("#options button").filter({hasText:original}).click();
+      await page.fill("#variation", "改札");
+      assert.equal((await page.innerText("#blind")).split(original).length, 2);
+      await page.locator("#return").click();
       assert.equal(await snapshot(), before);
       await page.locator("#show").click();
       assert.doesNotMatch(await page.inputValue("#copyarea"), /明日の改札|<img/);
