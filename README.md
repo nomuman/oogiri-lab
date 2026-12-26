@@ -1,5 +1,7 @@
 # 大喜利で、何を鍛えているんだろう。
 
+[Play in English](practice/workbook.html) · Download the workbook and open it locally. Choose **English · Play with a friend**. Write one line, hide the prompt and ask a friend which scene they saw. If they pick another scene, change one word to make it work there.
+
 冷蔵庫に、牛乳がひと口ぶんだけ残っている。
 
 | 同じ光景から | 答えを四つ作ってみる |

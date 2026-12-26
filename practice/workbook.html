@@ -49,8 +49,22 @@ footer{margin-top:1.6rem;border-top:3px double var(--line);padding-top:1.2rem}
 #reading h2,#reading p{width:min(100%,32rem)}
 #reading h2{font-size:clamp(1.1rem,4vw,1.55rem);margin-top:auto}
 #reading p{font-size:clamp(1.3rem,5vw,1.85rem);white-space:pre-wrap;text-wrap:balance;border-top:1px solid var(--line);padding-top:1.5rem;margin-bottom:auto}
-body:has(#reading[open]){overflow:hidden}
-body:has(#reading[open]) main{visibility:hidden}
+body:has(dialog[open]){overflow:hidden}
+body:has(dialog[open]) main{visibility:hidden}
+#english{border:0;padding-left:0;text-decoration:underline;text-underline-offset:.25rem}
+#englishScene{font-size:1.2rem;line-height:1.55}
+#quick,#quick p{margin-bottom:.75rem}
+#guess{margin-top:.5rem}
+#blind{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:clamp(1.2rem,7vw,5rem);border:0;background:var(--paper);color:var(--ink)}
+#blind::backdrop{background:var(--paper)}
+#blind>*{max-width:35rem;margin-inline:auto}
+#reply{white-space:pre-wrap;font-size:clamp(1.3rem,5vw,1.85rem);line-height:1.55}
+#which{margin-block:1.6rem .8rem;font:600 1rem/1.5 var(--sans);color:var(--red)}
+#options{display:grid;gap:.7rem}
+#options button{font:1.05rem/1.65 var(--serif);text-align:left;padding:.65rem .8rem}
+#options button:hover{border-color:var(--green)}
+#reveal{white-space:pre-line;line-height:1.75}
+#return{display:block;margin-top:1.5rem}
 [hidden]{display:none!important}
 @media(max-width:600px){main{margin:0;box-shadow:none;padding-top:14px}body{background:var(--paper)}header{padding-bottom:.6rem}#days{grid-template-columns:repeat(7,1fr);margin-bottom:.9rem}#days button{min-height:36px}nav{margin:.75rem 0 .45rem}button,select{padding:.4rem .55rem}}
 @media print{nav,#days,header button,.actions,footer,.tip,#status{display:none}main{margin:0;box-shadow:none}textarea{border:none;resize:none}}
@@ -62,6 +76,12 @@ body:has(#reading[open]) main{visibility:hidden}
 <nav aria-label="お題を選ぶ"><button id="prev">← 前へ</button><small id="count"></small><button id="next">次へ →</button></nav>
 <div id="days" role="group" aria-label="日ごとのお題。点は記入あり"></div>
 <article aria-live="polite" aria-atomic="true"><p id="number" class="kicker"></p><h2 id="scene"></h2><p id="task"></p></article>
+<button id="english" lang="en" aria-expanded="false" aria-controls="quick">English · Play with a friend</button>
+<div id="quick" lang="en" hidden>
+<p id="englishScene"></p>
+<p>Write a line that gives this scene a twist. Let a friend guess the scene from your line. The other drafts stay hidden until you return. This workbook is in Japanese. Your line disappears on reload unless you enable local saving. On a shared device, other people using this browser can read saved drafts. Leave the box unchecked to avoid saving.</p>
+<button id="jumpDraft">Write my line ↓</button>
+</div>
 <details id="help"><summary>手が止まったら</summary><p id="hint"></p></details>
 <p class="tip">空欄があっても大丈夫。点は記入あり。初期設定では閉じると消えます。</p>
 <label class="tip"><input type="checkbox" id="persist"> このブラウザに入力を残す</label><small id="storeInfo">選ぶと全日分の回答と開いたお題の番号を、この端末のブラウザ内（ローカルストレージ）に自動保存します。共有端末ではほかの人にも読めます。解除すると保存分を消し、画面の入力は残します。</small>
@@ -76,6 +96,15 @@ body:has(#reading[open]) main{visibility:hidden}
 <noscript>この練習帳を使うには、JavaScript を有効にしたブラウザでファイルを開いてください。</noscript>
 </main>
 <button id="read" hidden>お題と二稿だけを表示</button>
+<button id="guess" class="primary" hidden>お題を伏せて渡す</button>
+<small id="blindNote" hidden>二稿を読んだ人が、三つの場面から一つを選びます。選択は保存されません。戻るとほかの回答も見えます。</small>
+<dialog id="blind" aria-labelledby="which">
+<p id="reply" tabindex="-1" autofocus dir="auto"></p>
+<h2 id="which"></h2>
+<div id="options"></div>
+<p id="reveal" tabindex="-1"></p>
+<button id="return"></button>
+</dialog>
 <dialog id="reading" aria-labelledby="subject">
 <h2 id="subject" tabindex="-1" autofocus></h2>
 <p id="draft"></p>
@@ -141,6 +170,22 @@ const prompts=[
   "見本もAIも使わず解く。初日と同じ時間を使う。"
  ]
 ];
+const scenesEN=[
+ "After getting off the train, I checked the ticket in my pocket again.",
+ "The old shoes take centre stage by the door. The new ones sit off to one side.",
+ "Every morning, a chair nobody sits in has moved a little.",
+ "Two people at a café look for the bill before they order.",
+ "On moving day I left just one box unopened.",
+ "At the bakery the person at the front goes to the back of the queue.",
+ "An alarm clock nobody uses still tells the right time.",
+ "There’s a closing-down sale. The shopkeeper is waiting in line.",
+ "Each week the bookmark in one library book is still on the same page.",
+ "At the station, footsteps go quiet on the very last stair.",
+ "More umbrellas appear in the shared stand after the rain stops.",
+ "After sports day, someone draws a single white line on the empty field.",
+ "The film ends. The lights come on. Somewhere, a single quiet clap.",
+ "After closing time, the florist puts a price tag on an empty vase."
+];
 const $=id=>document.getElementById(id);
 const groups=[
  ['一　普通の答えを一つ　／　1分',['まっすぐ答える']],
@@ -200,6 +245,57 @@ read.onclick=()=>{
 };
 $('back').onclick=()=>reading.close();
 reading.onclose=()=>{if(!reading.open)$('draft').textContent=''};
+const blind=$('blind');
+const sceneAt=i=>$('quick').hidden?prompts[i][0]:scenesEN[i];
+function cue(){
+ const en=!$('quick').hidden;
+ $('englishScene').textContent=scenesEN[today];
+ $('english').setAttribute('aria-expanded',String(en));
+ $('english').textContent=en?'Close English prompt':'English · Play with a friend';
+ $('guess').lang=$('blindNote').lang=en?'en':'ja';
+ $('guess').textContent=en?'Hand over the answer':'お題を伏せて渡す';
+ $('blindNote').textContent=en?'Your friend picks a scene. The choice is never saved. Return shows all drafts.':'二稿を読んだ人が、三つの場面から一つ選びます。選択は保存されません。戻るとほかの回答も見えます。';
+ $('draftLabel').hidden=!en;
+}
+$('english').onclick=()=>{$('quick').hidden=!$('quick').hidden;cue()};
+$('jumpDraft').onclick=()=>controls[secondDraft].focus();
+$('guess').onclick=()=>{
+ const en=!$('quick').hidden;
+ blind.lang=en?'en':'ja';
+ $('reply').textContent=entries[today][secondDraft];
+ $('which').textContent=en?'Which scene did you picture?':'どの場面が浮かびましたか？';
+ $('return').textContent=en?'Return to all drafts':'練習帳に戻る';
+ $('reveal').textContent='';
+ const options=$('options');
+ options.replaceChildren();
+ options.hidden=false;
+ // Only the selected draft and public prompts enter the reader's view.
+ const pool=prompts.map((_,i)=>i).filter(i=>i!==today);
+ const draw=()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+ const scenes=[draw(),draw()];
+ scenes.splice(Math.floor(Math.random()*3),0,today);
+ for(const i of scenes){
+  const b=document.createElement('button');
+  b.textContent=sceneAt(i);
+  b.onclick=()=>{
+   options.hidden=true;
+   $('reveal').textContent=i===today
+    ?(en?'Same scene. Which word gave it away?':'同じ場面でした。決め手になった一語は？')
+    :en?`You pictured: ${sceneAt(i)}\n\nThe writer started here: ${sceneAt(today)}\n\nChange one word to make the line fit your scene.`
+    :`読んだ人の場面　${sceneAt(i)}\n\n書いた人の場面　${sceneAt(today)}\n\n一語だけ替えて、読んだ人の場面への答えにするなら？`;
+   $('reveal').focus();
+  };
+  options.append(b);
+ }
+ blind.showModal();
+ blind.scrollTop=0;
+};
+$('return').onclick=()=>blind.close();
+blind.onclose=()=>{
+ if(blind.open)return;
+ $('reply').textContent=$('reveal').textContent='';
+ $('options').replaceChildren();
+};
 for(const [title,names] of groups){
  const h=document.createElement('div');h.className='group';h.textContent=title;$('fields').append(h);
  for(const name of names){
@@ -211,7 +307,12 @@ for(const [title,names] of groups){
    $('fallback').hidden=true;$('status').textContent='';
   };
   $('fields').append(l,f);controls.push(f);
-  if(i===secondDraft)$('fields').append(read);
+  if(i===secondDraft){
+   const caption=document.createElement('span');
+   caption.id='draftLabel';caption.lang='en';caption.textContent=' · Your line';
+   l.append(caption);
+   $('fields').append(read,$('guess'),$('blindNote'));
+  }
  }
 }
 function adapt(f){
@@ -223,7 +324,7 @@ const tabs=prompts.map((p,i)=>{
  btn.onclick=()=>jump(i);$('days').append(btn);return btn;
 });
 function update(){
- read.hidden=!entries[today][secondDraft].trim();
+ $('guess').hidden=$('blindNote').hidden=read.hidden=!entries[today][secondDraft].trim();
  tabs.forEach((t,i)=>{
   t.classList.toggle('written',written(i));
   t.setAttribute('aria-label',(i+1)+'日目'+(written(i)?'、記入あり':''));
@@ -232,6 +333,7 @@ function update(){
  $('count').textContent='記入あり　'+prompts.filter((_,i)=>written(i)).length+' ／ '+prompts.length+'日';
 }
 function render(){
+ cue();
  $('number').textContent='第 '+pad(today)+' 日　／　約10分';
  $('scene').textContent=prompts[today][0];$('hint').textContent=prompts[today][1];
  $('task').textContent= today===0?'見本やAIを見ずに、まず自分の初稿を。':today===13?'初日と同じ時間で、見本やAIを使わずに。':'事情を三つ考えるとき、二つは同時には起こりえない話に。';

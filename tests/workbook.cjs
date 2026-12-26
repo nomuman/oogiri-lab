@@ -52,3 +52,49 @@ for (const engine of [chromium, webkit]) {
     assert.match(await page.locator("#copyarea").inputValue(), /予想は秘密/);
   });
 }
+
+for (const engine of [chromium, webkit]) {
+  test(`${engine.name()} passes only the answer and keeps the reader's unexpected choice ephemeral`, async t => {
+    const browser = await engine.launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage({ offline: true, viewport: { width: 320, height: 640 } });
+    page.setDefaultTimeout(4000);
+    await page.goto(pathToFileURL("practice/workbook.html").href);
+    await page.getByLabel("相手が最初に言いそうなこと").fill("予想を秘密に");
+    const draft = page.getByLabel("決め手を残した二稿");
+    await draft.fill(" ");
+    assert.ok(await page.locator("#guess").isHidden());
+    const answer = "Yesterday is still valid.\n<img src=x>";
+    await page.locator("#english").click();
+    await page.locator("#jumpDraft").click();
+    assert.ok(await draft.evaluate(n => document.activeElement === n));
+    await draft.fill(answer);
+    await page.locator("#guess").press("Enter");
+    const dialog = page.getByRole("dialog");
+    assert.equal(await dialog.locator("#reply").textContent(), answer);
+    assert.doesNotMatch(await dialog.innerText(), /予想を秘密に/);
+    assert.equal(await dialog.locator("img").count(), 0);
+    const list = dialog.locator("#options button");
+    const scenes = await list.allTextContents();
+    assert.equal(new Set(scenes).size, 3);
+    assert.ok(scenes.some(s => s.includes("ticket")));
+    const other = scenes.find(s => !s.includes("ticket"));
+    await list.nth(scenes.indexOf(other)).click();
+    assert.match(await dialog.locator("#reveal").innerText(), /ticket/);
+    assert.ok((await dialog.locator("#reveal").innerText()).includes(other));
+    assert.equal(await dialog.evaluate(n => n.scrollWidth), 320);
+    await page.keyboard.press("Escape");
+    assert.equal(await draft.inputValue(), answer);
+    assert.equal(await page.evaluate(() => localStorage.length), 0);
+    await page.locator("#guess").click();
+    assert.equal(await dialog.locator("#reveal").textContent(), "");
+    await page.locator("#return").click();
+    await page.locator("#english").click();
+    await page.locator("#guess").click();
+    await dialog.getByRole("button", { name:/ポケットの中の切符/ }).click();
+    assert.match(await dialog.locator("#reveal").innerText(), /同じ/);
+    await page.locator("#return").click();
+    await page.locator("#next").click();
+    assert.ok(await page.locator("#guess").isHidden());
+  });
+}
