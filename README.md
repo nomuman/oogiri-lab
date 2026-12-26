@@ -1,6 +1,6 @@
 # 大喜利で、何を鍛えているんだろう。
 
-[Play in English](practice/workbook.html) · Download the workbook and open it locally. Choose **English · Play with a friend**. Write one line, hide the prompt and ask a friend which scene they saw. If they pick another scene, change one word to make it work there.
+[Play in English](practice/workbook.html) · Download the workbook and open it locally. Choose **English · Play with a friend**. Write one line, hide the prompt and ask a friend which scene they saw. None of the three? They can invent their own prompt and change a word in a copy of your line. Their version disappears when they close the reader view.
 
 冷蔵庫に、牛乳がひと口ぶんだけ残っている。
 

@@ -98,3 +98,43 @@ for (const engine of [chromium, webkit]) {
     assert.ok(await page.locator("#guess").isHidden());
   });
 }
+
+for (const engine of [chromium, webkit]) {
+  test(engine.name() + " lets the reader invent a fourth scene without saving their edits", async t => {
+    const browser = await engine.launch();
+    t.after(() => browser.close());
+    const page = await browser.newPage({ offline: true, viewport: { width: 320, height: 640 } });
+    page.setDefaultTimeout(4000);
+    await page.goto(pathToFileURL("practice/workbook.html").href);
+    const line = page.getByLabel("決め手を残した二稿");
+    await line.fill("昨日の改札ですよ");
+    await page.locator("#persist").check();
+    const snapshot = () => page.evaluate(() => JSON.stringify(localStorage));
+    const before = await snapshot();
+    for (const english of [false, true]) {
+      if (english) await page.locator("#english").click();
+      await page.locator("#guess").click();
+      await page.locator("#another").press("Enter");
+      assert.equal(await page.inputValue("#imagined"), "");
+      await page.fill("#imagined", "   ");
+      assert.ok(await page.isDisabled("#useScene"));
+      const scene = "<img src=x> " + "駅".repeat(120);
+      await page.fill("#imagined", scene);
+      await page.locator("#useScene").press("Enter");
+      assert.ok((await page.innerText("#reveal")).includes(scene));
+      assert.equal(await page.locator("#blind img").count(), 0);
+      assert.equal(await page.inputValue("#variation"), "昨日の改札ですよ");
+      await page.fill("#variation", "明日の改札ですよ");
+      assert.equal(await page.innerText("#reply"), "昨日の改札ですよ");
+      assert.equal(await page.locator("#blind").evaluate(n => n.scrollWidth), 320);
+      if (english) await page.locator("#return").click();
+      else await page.keyboard.press("Escape");
+      await page.waitForFunction(() => !document.querySelector("#variation").value);
+      assert.equal(await page.inputValue("#imagined"), "");
+      assert.equal(await line.inputValue(), "昨日の改札ですよ");
+      assert.equal(await snapshot(), before);
+      await page.locator("#show").click();
+      assert.doesNotMatch(await page.inputValue("#copyarea"), /明日の改札|<img/);
+    }
+  });
+}

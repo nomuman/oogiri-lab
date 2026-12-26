@@ -63,7 +63,10 @@ body:has(dialog[open]) main{visibility:hidden}
 #options{display:grid;gap:.7rem}
 #options button{font:1.05rem/1.65 var(--serif);text-align:left;padding:.65rem .8rem}
 #options button:hover{border-color:var(--green)}
-#reveal{white-space:pre-line;line-height:1.75}
+#reveal{white-space:pre-wrap;line-height:1.75}
+#custom{margin-top:1rem}
+#custom summary{font-size:1rem}
+#rewrite small{margin-top:.6rem}
 #return{display:block;margin-top:1.5rem}
 [hidden]{display:none!important}
 @media(max-width:600px){main{margin:0;box-shadow:none;padding-top:14px}body{background:var(--paper)}header{padding-bottom:.6rem}#days{grid-template-columns:repeat(7,1fr);margin-bottom:.9rem}#days button{min-height:36px}nav{margin:.75rem 0 .45rem}button,select{padding:.4rem .55rem}}
@@ -102,7 +105,18 @@ body:has(dialog[open]) main{visibility:hidden}
 <p id="reply" tabindex="-1" autofocus dir="auto"></p>
 <h2 id="which"></h2>
 <div id="options"></div>
-<p id="reveal" tabindex="-1"></p>
+<details id="custom">
+<summary id="another"></summary>
+<label for="imagined" id="imagineLabel"></label>
+<textarea id="imagined" rows="2" autocomplete="off" dir="auto"></textarea>
+<button class="primary" id="useScene" disabled></button>
+</details>
+<p id="reveal" tabindex="-1" dir="auto"></p>
+<div id="rewrite" hidden>
+<label id="changeLabel" for="variation"></label>
+<textarea id="variation" rows="3" autocomplete="off" dir="auto"></textarea>
+<small id="transient"></small>
+</div>
 <button id="return"></button>
 </dialog>
 <dialog id="reading" aria-labelledby="subject">
@@ -254,18 +268,31 @@ function cue(){
  $('english').textContent=en?'Close English prompt':'English · Play with a friend';
  $('guess').lang=$('blindNote').lang=en?'en':'ja';
  $('guess').textContent=en?'Hand over the answer':'お題を伏せて渡す';
- $('blindNote').textContent=en?'Your friend picks a scene. The choice is never saved. Return shows all drafts.':'二稿を読んだ人が、三つの場面から一つ選びます。選択は保存されません。戻るとほかの回答も見えます。';
+ $('blindNote').textContent=en?'Your friend can pick a scene or invent one. Nothing they write is saved. Return shows all drafts.':'読み手は場面を選ぶか、自分で作れます。相手の入力は保存されません。戻るとほかの回答も見えます。';
  $('draftLabel').hidden=!en;
 }
 $('english').onclick=()=>{$('quick').hidden=!$('quick').hidden;cue()};
 $('jumpDraft').onclick=()=>controls[secondDraft].focus();
+function clearReader(){
+ $('custom').open=false;
+ $('custom').hidden=false;
+ $('imagined').value=$('variation').value='';
+ $('useScene').disabled=true;
+ $('rewrite').hidden=true;
+ $('reveal').textContent='';
+}
+$('imagined').oninput=()=>{$('useScene').disabled=!$('imagined').value.trim()};
 $('guess').onclick=()=>{
  const en=!$('quick').hidden;
  blind.lang=en?'en':'ja';
  $('reply').textContent=entries[today][secondDraft];
  $('which').textContent=en?'Which scene did you picture?':'どの場面が浮かびましたか？';
  $('return').textContent=en?'Return to all drafts':'練習帳に戻る';
- $('reveal').textContent='';
+ clearReader();
+ $('another').textContent=en?'I saw a different scene':'どれでもない。自分でお題を作る';
+ $('imagineLabel').textContent=en?'What did you picture?':'どんな場面が浮かびましたか？';
+ $('useScene').textContent=en?'Compare scenes':'お題を見比べる';
+ $('transient').textContent=en?'Hand it back before closing. Your scene and edits disappear when you leave this view.':'このまま書き手に返してください。ここで作ったお題と書き直しは、戻ると消えます。';
  const options=$('options');
  options.replaceChildren();
  options.hidden=false;
@@ -274,17 +301,27 @@ $('guess').onclick=()=>{
  const draw=()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0];
  const scenes=[draw(),draw()];
  scenes.splice(Math.floor(Math.random()*3),0,today);
+ function reveal(scene,same){
+  options.hidden=$('custom').hidden=true;
+  $('reveal').textContent=same
+   ?(en?'Same scene. Which word gave it away?':'同じ場面でした。決め手になった一語は？')
+   :en?`You pictured: ${scene}\n\nThe writer started here: ${sceneAt(today)}`
+   :`読んだ人の場面　${scene}\n\n書いた人の場面　${sceneAt(today)}`;
+  $('changeLabel').textContent=same
+   ?(en?'Take out the giveaway. Does it still work?':'決め手の一語を消しても伝わる？')
+   :(en?'Change one word to fit your scene.':'自分の場面に合うように、一語だけ替えるなら？');
+  $('variation').value=$('reply').textContent;
+  $('rewrite').hidden=false;
+  $('reveal').focus();
+ }
+ $('useScene').onclick=()=>{
+  const scene=$('imagined').value.trim();
+  if(scene)reveal(scene,scene===sceneAt(today));
+ };
  for(const i of scenes){
   const b=document.createElement('button');
   b.textContent=sceneAt(i);
-  b.onclick=()=>{
-   options.hidden=true;
-   $('reveal').textContent=i===today
-    ?(en?'Same scene. Which word gave it away?':'同じ場面でした。決め手になった一語は？')
-    :en?`You pictured: ${sceneAt(i)}\n\nThe writer started here: ${sceneAt(today)}\n\nChange one word to make the line fit your scene.`
-    :`読んだ人の場面　${sceneAt(i)}\n\n書いた人の場面　${sceneAt(today)}\n\n一語だけ替えて、読んだ人の場面への答えにするなら？`;
-   $('reveal').focus();
-  };
+  b.onclick=()=>reveal(sceneAt(i),i===today);
   options.append(b);
  }
  blind.showModal();
@@ -293,7 +330,8 @@ $('guess').onclick=()=>{
 $('return').onclick=()=>blind.close();
 blind.onclose=()=>{
  if(blind.open)return;
- $('reply').textContent=$('reveal').textContent='';
+ clearReader();
+ $('reply').textContent='';
  $('options').replaceChildren();
 };
 for(const [title,names] of groups){
