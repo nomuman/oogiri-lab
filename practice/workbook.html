@@ -43,6 +43,14 @@ small,footer,.tip{display:block;font: .8rem/1.75 var(--sans);color:var(--soft)}
 footer{margin-top:1.6rem;border-top:3px double var(--line);padding-top:1.2rem}
 #status{color:var(--red);min-height:1.5em}
 #copyarea{background:#f4f2e9}
+#reading{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:clamp(1.4rem,7vw,5rem);border:none;background:var(--paper);color:var(--ink)}
+#reading::backdrop{background:var(--paper)}
+#reading[open]{display:flex;flex-direction:column;align-items:center;gap:2rem}
+#reading h2,#reading p{width:min(100%,32rem)}
+#reading h2{font-size:clamp(1.1rem,4vw,1.55rem);margin-top:auto}
+#reading p{font-size:clamp(1.3rem,5vw,1.85rem);white-space:pre-wrap;text-wrap:balance;border-top:1px solid var(--line);padding-top:1.5rem;margin-bottom:auto}
+body:has(#reading[open]){overflow:hidden}
+body:has(#reading[open]) main{visibility:hidden}
 [hidden]{display:none!important}
 @media(max-width:600px){main{margin:0;box-shadow:none;padding-top:14px}body{background:var(--paper)}header{padding-bottom:.6rem}#days{grid-template-columns:repeat(7,1fr);margin-bottom:.9rem}#days button{min-height:36px}nav{margin:.75rem 0 .45rem}button,select{padding:.4rem .55rem}}
 @media print{nav,#days,header button,.actions,footer,.tip,#status{display:none}main{margin:0;box-shadow:none}textarea{border:none;resize:none}}
@@ -67,6 +75,12 @@ footer{margin-top:1.6rem;border-top:3px double var(--line);padding-top:1.2rem}
 </footer>
 <noscript>この練習帳を使うには、JavaScript を有効にしたブラウザでファイルを開いてください。</noscript>
 </main>
+<button id="read" hidden>お題と二稿だけを表示</button>
+<dialog id="reading" aria-labelledby="subject">
+<h2 id="subject" tabindex="-1" autofocus></h2>
+<p id="draft"></p>
+<button id="back">練習帳に戻る</button>
+</dialog>
 <script>
 'use strict';
 const prompts=[
@@ -176,6 +190,16 @@ qs.onchange=()=>{
  catch{noteWarning('保存した内容を端末から消せませんでした。ブラウザのデータ管理をご確認ください。')}
 };
 const controls=[];
+const secondDraft=labels.indexOf('決め手を残した二稿');
+const read=$('read'),reading=$('reading');
+read.onclick=()=>{
+ $('subject').textContent=prompts[today][0];
+ $('draft').textContent=entries[today][secondDraft];
+ reading.showModal();
+ reading.scrollTop=0;
+};
+$('back').onclick=()=>reading.close();
+reading.onclose=()=>{if(!reading.open)$('draft').textContent=''};
 for(const [title,names] of groups){
  const h=document.createElement('div');h.className='group';h.textContent=title;$('fields').append(h);
  for(const name of names){
@@ -187,6 +211,7 @@ for(const [title,names] of groups){
    $('fallback').hidden=true;$('status').textContent='';
   };
   $('fields').append(l,f);controls.push(f);
+  if(i===secondDraft)$('fields').append(read);
  }
 }
 function adapt(f){
@@ -198,6 +223,7 @@ const tabs=prompts.map((p,i)=>{
  btn.onclick=()=>jump(i);$('days').append(btn);return btn;
 });
 function update(){
+ read.hidden=!entries[today][secondDraft].trim();
  tabs.forEach((t,i)=>{
   t.classList.toggle('written',written(i));
   t.setAttribute('aria-label',(i+1)+'日目'+(written(i)?'、記入あり':''));
